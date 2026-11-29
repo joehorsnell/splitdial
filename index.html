@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef3f8">
+<meta name="description" content="Convert distance, time, speed and pace, and calculate Concept2 PM5 calorie goals.">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="manifest" href="./site.webmanifest">
+<title>SplitDial v2 · Sports pace calculator</title>
+<style>
+:root {
+  color-scheme: light;
+  --background: #eef3f8;
+  --surface: #fff;
+  --ink: #14263a;
+  --muted: #526479;
+  --line: #dce5ed;
+  --field: #f4f7fa;
+  --teal: #007b68;
+  --teal-dark: #006655;
+  --mint: #e2f5ef;
+  --brand: #15392f;
+  --radius: 15px;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; background: var(--background); color: var(--ink); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .42; cursor: default; }
+button:focus-visible, input:focus-visible, summary:focus-visible, [role=spinbutton]:focus-visible {
+  outline: 2px solid var(--teal); outline-offset: -2px;
+}
+[hidden] { display: none !important; }
+.wrap { width: min(900px, calc(100% - 40px)); margin-inline: auto; }
+.top-shell { padding-top: env(safe-area-inset-top); background: #fbfdff; border-bottom: 1px solid var(--line); }
+.topbar { min-height: 59px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.brand, .top-actions { display: flex; align-items: center; gap: 9px; }
+.brand { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -.055em; white-space: nowrap; }
+.brand b { color: var(--teal); }
+.logo { width: 31px; height: 31px; border-radius: 9px; background: var(--brand); position: relative; flex: none; }
+.logo::before { content: ""; position: absolute; inset: 6px; border: 2px solid #99f5d6; border-bottom-color: transparent; border-radius: 100%; transform: rotate(-35deg); }
+.logo::after { content: ""; position: absolute; width: 8px; height: 2px; background: #99f5d6; top: 15px; left: 14px; transform-origin: left center; transform: rotate(-52deg); }
+.action { min-height: 40px; border-radius: 8px; padding: 0 11px; background: transparent; border: 1px solid transparent; font-size: .875rem; font-weight: 680; white-space: nowrap; }
+.action:hover { background: var(--field); }
+.action.primary { border-color: var(--brand); color: #fff; background: var(--brand); }
+.action.primary:hover { background: #21574a; }
+main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
+.sports { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbfd; padding: 4px; }
+.sports button, .segmented button {
+  min-width: 0; min-height: 38px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; font-size: .875rem; font-weight: 700; color: var(--muted); padding: 2px 7px;
+}
+.sports button:hover, .segmented button:hover { background: #e9eff5; }
+.sports button[aria-pressed=true] { background: var(--brand); color: #fff; }
+.guide-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 8px 2px 0; }
+.recalculate { padding: 4px 6px; border: 0; border-radius: 6px; color: var(--teal-dark); background: var(--mint); font-size: .875rem; font-weight: 700; }
+.recalculate:hover { background: #c9ebe0; }
+.guide { margin: 0; font-size: .875rem; color: var(--muted); line-height: 1.35; }
+.segmented { display: inline-flex; gap: 2px; border: 1px solid var(--line); border-radius: 9px; background: #eef3f7; padding: 2px; }
+.segmented button { min-height: 35px; padding-inline: 9px; }
+.segmented button[aria-pressed=true] {
+  background: var(--surface); border-color: #d5e1e9; color: var(--teal-dark); box-shadow: 0 1px 2px #14263a10;
+}
+.calculator { display: grid; gap: 9px; align-items: start; margin-top: 9px; }
+.calculator[data-editing=true] { grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); }
+.fields { border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.field { display: flex; align-items: stretch; min-width: 0; }
+.field + .field { border-top: 1px solid var(--line); }
+.field[data-result=true] { background: #edf8f4; }
+.field[data-active=true] { box-shadow: inset 3px 0 0 var(--teal); background: #f0f7f7; }
+.field-toggle { flex: 1; min-width: 0; min-height: 61px; display: flex; align-items: center; gap: 9px; text-align: left; border: 0; background: transparent; padding: 6px 5px 6px 11px; }
+.field-toggle:hover { background: #d7e7ee43; }
+.field-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; font-size: 1.13rem; font-weight: 700; }
+#card-d .field-icon { color: #315da0; background: #eaf1fb; }
+#card-t .field-icon { color: #6151a4; background: #f0edfa; }
+#card-v .field-icon { color: var(--teal-dark); background: var(--mint); }
+.field-name { flex: none; font-weight: 740; font-size: .925rem; }
+.field-role { display: block; color: var(--muted); font-size: .75rem; font-weight: 680; }
+.field[data-result=true] .field-role, .field[data-result=true] .field-value,
+.field[data-pinned=true] .field-role { color: var(--teal-dark); }
+.reading { min-width: 0; margin-left: auto; text-align: right; }
+.field-value { display: block; overflow-wrap: anywhere; font-size: clamp(1.1rem, 3.7vw, 1.45rem); font-weight: 750; letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.field-secondary { display: block; overflow-wrap: anywhere; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 650; line-height: 1.2; }
+.field-open { width: 18px; text-align: center; flex: none; color: var(--teal-dark); font-weight: 750; }
+.pin, .clear { width: 38px; align-self: center; min-height: 44px; flex: none; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
+.clear { margin-right: 3px; font-size: 1.24rem; line-height: 1; }
+.pin-slot { width: 54px; min-height: 44px; align-self: center; flex: none; display: grid; align-items: center; }
+.pin, .pin-status { width: 100%; font-size: .8125rem; font-weight: 700; }
+.pin-status { display: grid; place-items: center; min-height: 30px; border-radius: 7px; background: var(--brand); color: #fff; }
+.clear:hover:not(:disabled) { background: var(--field); color: var(--ink); }
+@media (hover: hover) {
+  .field[data-pinned=false] .pin:hover:not(:disabled) { background: var(--field); color: var(--ink); }
+}
+@media (pointer: coarse) {
+  .clear { width: 44px; }
+}
+.editors { min-width: 0; }
+.editor { padding: 10px 13px 11px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.editor-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+.editor-head h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
+.done { min-height: 36px; padding: 0 10px; border: 0; border-radius: 7px; color: var(--teal-dark); background: var(--mint); font-weight: 750; font-size: .875rem; }
+.done:hover { background: #c9ebe0; }
+.options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; }
+.options .segmented button { min-height: 34px; padding-inline: 6px; }
+.options-label, .preset-title { font-size: .875rem; font-weight: 700; color: var(--muted); }
+.numeric { display: flex; align-items: center; gap: 8px; background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 3px 10px; min-height: 49px; }
+.numeric input { width: 100%; min-width: 0; padding: 5px 0; border: 0; background: transparent; font-size: 1.45rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.numeric span { color: var(--muted); font-size: .875rem; font-weight: 650; white-space: nowrap; }
+input[aria-invalid=true] { color: #9c303b; }
+input::placeholder { color: #728296; opacity: 1; }
+.wheels {
+  --tick: 36px; --side-rows: 2;
+  position: relative; isolation: isolate; display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; gap: 3px;
+}
+.wheels::before {
+  position: absolute; z-index: -1; inset: calc(var(--tick) * var(--side-rows)) 0 auto;
+  height: var(--tick); content: ""; background: var(--mint); border-radius: 9px;
+}
+.digit { text-align: center; min-width: 0; position: relative; }
+.drum {
+  height: calc(var(--tick) * (2 * var(--side-rows) + 1));
+  overflow: hidden auto; overscroll-behavior: contain; scroll-snap-type: y mandatory;
+  scrollbar-width: none; touch-action: pan-y; border-radius: 8px; user-select: none;
+  padding-block: calc(var(--tick) * var(--side-rows));
+  mask-image: linear-gradient(transparent 0%, #000 34%, #000 66%, transparent 100%);
+}
+.drum::-webkit-scrollbar { display: none; }
+.drum.dragging { scroll-snap-type: none; cursor: grabbing; }
+.drum-tick {
+  height: var(--tick); display: grid; place-items: center; scroll-snap-align: center; cursor: ns-resize;
+  color: var(--muted); font-size: 1.125rem; font-weight: 570; font-variant-numeric: tabular-nums;
+}
+.drum-tick.is-current { color: var(--ink); font-size: 1.62rem; font-weight: 760; cursor: text; }
+.drum[data-empty=true] .drum-tick.is-current { color: #667e82; }
+.drum-entry {
+  position: absolute; width: calc(100% - 6px); height: var(--tick); left: 3px; top: calc(var(--tick) * var(--side-rows));
+  text-align: center; font-size: 1.55rem; font-weight: 750; padding: 0; border: 1px solid var(--teal);
+  background: #f2faf8; border-radius: 7px; font-variant-numeric: tabular-nums;
+}
+.digit-meta { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.digit-label { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
+.zero { background: transparent; border: 0; color: var(--teal-dark); min-width: 30px; min-height: 38px; font-size: .875rem; font-weight: 750; border-radius: 7px; }
+.zero:hover { background: var(--mint); }
+.preset-title { margin: 9px 0 5px; }
+.presets { display: flex; flex-wrap: wrap; gap: 5px; }
+.preset { padding: 0 8px; min-height: 36px; border-radius: 7px; border: 1px solid var(--line); background: #f9fbfd; font-size: .875rem; font-weight: 680; }
+.preset:hover { background: var(--field); }
+.preset[aria-pressed=true] { color: var(--teal-dark); border-color: #9dccbf; background: var(--mint); }
+.hint { color: var(--muted); font-size: .8125rem; line-height: 1.35; margin: 3px 0 0; }
+.equivalents { display: flex; flex-wrap: wrap; gap: 4px 15px; padding: 8px 0 0; margin: 8px 0 0; border-top: 1px solid var(--line); }
+.equivalents dt { font-size: .8125rem; color: var(--muted); }
+.equivalents dd { margin: 1px 0 0; font-size: .875rem; font-weight: 730; font-variant-numeric: tabular-nums; }
+.bottom { color: var(--muted); padding: 10px 1px 0; font-size: .875rem; }
+details { max-width: 720px; }
+summary { cursor: pointer; font-weight: 700; }
+details p { line-height: 1.5; margin: 8px 0 0; }
+#notice { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); max-width: calc(100% - 22px); padding: 10px 14px; border-radius: 9px; background: var(--brand); color: white; box-shadow: 0 4px 16px #14263a40; margin: 0; font-size: .875rem; }
+@media (max-width: 720px) {
+  .wrap { width: calc(100% - 26px); }
+  .calculator[data-editing=true] { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 510px) {
+  .sports { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .topbar { min-height: 51px; }
+  main { padding-top: 8px; }
+  .field-toggle { min-height: 54px; }
+}
+@media (max-width: 365px) {
+  .wrap { width: calc(100% - 18px); }
+  .action { padding-inline: 7px; }
+  .field-toggle { gap: 6px; padding-left: 7px; }
+  .field-icon { display: none; }
+}
+@media (max-height: 680px) {
+  .wheels { --side-rows: 1; }
+}
+</style>
+</head>
+<body>
+<header class="top-shell">
+  <div class="wrap topbar">
+    <h1 class="brand"><span class="logo" aria-hidden="true"></span><span>Split<b>Dial</b></span></h1>
+    <div class="top-actions">
+      <button id="reset" class="action" type="button">Reset all</button>
+      <button id="share" class="action primary" type="button">Copy link</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="sports" id="sports" role="group" aria-label="Sport"></div>
+  <div class="calculator" id="calculator">
+    <div class="fields" role="group" aria-label="Calculator values">
+      <div class="field" id="card-d">
+        <button type="button" class="field-toggle" data-edit="d" aria-controls="editor-d" aria-expanded="false">
+          <span class="field-icon" aria-hidden="true">↔</span>
+          <span class="field-name"><span id="name-d">Distance</span><span id="role-d" class="field-role" hidden></span></span>
+          <span class="reading"><span id="value-d" class="field-value">—</span></span>
+          <span class="field-open" aria-hidden="true">+</span>
+        </button>
+        <div class="pin-slot">
+          <button class="pin" type="button" data-pin="d" aria-label="Pin distance" title="Pin distance" hidden>Pin</button>
+          <span class="pin-status" id="pin-status-d" hidden>Pinned</span>
+        </div>
+        <button class="clear" type="button" data-clear="d" aria-label="Clear distance" title="Clear distance">×</button>
+      </div>
+      <div class="field" id="card-t">
+        <button type="button" class="field-toggle" data-edit="t" aria-controls="editor-t" aria-expanded="false">
+          <span class="field-icon" aria-hidden="true">◷</span>
+          <span class="field-name">Time<span id="role-t" class="field-role" hidden></span></span>
+          <span class="reading"><span id="value-t" class="field-value">—</span></span>
+          <span class="field-open" aria-hidden="true">+</span>
+        </button>
+        <div class="pin-slot">
+          <button class="pin" type="button" data-pin="t" aria-label="Pin time" title="Pin time" hidden>Pin</button>
+          <span class="pin-status" id="pin-status-t" hidden>Pinned</span>
+        </div>
+        <button class="clear" type="button" data-clear="t" aria-label="Clear time" title="Clear time">×</button>
+      </div>
+      <div class="field" id="card-v">
+        <button type="button" class="field-toggle" data-edit="v" aria-controls="editor-v" aria-expanded="false">
+          <span class="field-icon" aria-hidden="true">ϟ</span>
+          <span class="field-name"><span id="name-v">Speed / Pace</span><span id="role-v" class="field-role" hidden></span></span>
+          <span class="reading"><span id="value-v" class="field-value">—</span><span id="value-v-extra" class="field-secondary" hidden></span></span>
+          <span class="field-open" aria-hidden="true">+</span>
+        </button>
+        <div class="pin-slot">
+          <button class="pin" type="button" data-pin="v" aria-label="Pin speed and pace" title="Pin speed and pace" hidden>Pin</button>
+          <span class="pin-status" id="pin-status-v" hidden>Pinned</span>
+        </div>
+        <button class="clear" type="button" data-clear="v" aria-label="Clear speed and pace" title="Clear speed and pace">×</button>
+      </div>
+    </div>
+    <div class="editors" id="editors" hidden>
+      <section class="editor" id="editor-d" aria-labelledby="title-d" hidden>
+        <div class="editor-head"><h2 id="title-d">Distance</h2><button class="done" type="button">Done</button></div>
+        <div class="options" id="total-options" hidden>
+          <div class="segmented" id="total-mode" role="group" aria-label="Total type">
+            <button type="button" data-total="d">Distance</button><button type="button" data-total="c">Calories</button>
+          </div>
+        </div>
+        <div class="options" id="distance-options">
+          <span class="options-label">Units</span>
+          <div class="segmented" id="dist-system" role="group" aria-label="Distance units">
+            <button type="button" data-unit="m">Metric</button><button type="button" data-unit="i">Imperial</button>
+          </div>
+        </div>
+        <div class="numeric"><input id="total" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" aria-label="Distance"><span id="total-unit"></span></div>
+        <div id="distance-presets">
+          <div class="preset-title">Common distances</div>
+          <div class="presets" id="presets" role="group" aria-label="Distance presets"></div>
+        </div>
+        <p class="hint" id="calorie-hint" hidden>Concept2 PM5 estimate at its standard 175 lb reference.</p>
+      </section>
+      <section class="editor" id="editor-t" aria-labelledby="title-t" hidden>
+        <div class="editor-head"><h2 id="title-t">Elapsed time</h2><button class="done" type="button">Done</button></div>
+        <div class="wheels" id="time-wheels" role="group" aria-label="Elapsed time"></div>
+        <p class="hint" id="time-hint" hidden></p>
+      </section>
+      <section class="editor" id="editor-v" aria-labelledby="title-v" hidden>
+        <div class="editor-head"><h2 id="title-v">Speed / Pace</h2><button class="done" type="button">Done</button></div>
+        <div class="options">
+          <div class="segmented" id="rate-mode" role="group" aria-label="Rate entry">
+            <button type="button" data-mode="p">Pace</button><button type="button" data-mode="s">Speed</button><button type="button" data-mode="c">Cal/h</button><button type="button" data-mode="w">Watts</button>
+          </div>
+          <div class="segmented" id="rate-system" role="group" aria-label="Speed and pace units">
+            <button type="button" data-unit="m">Metric</button><button type="button" data-unit="i">Imperial</button>
+          </div>
+        </div>
+        <div id="pace-editor">
+          <div class="wheels" id="pace-wheels" role="group" aria-label="Pace"></div>
+        </div>
+        <div class="numeric" id="rate-editor" hidden><input id="rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" aria-labelledby="title-v rate-unit"><span id="rate-unit"></span></div>
+        <p class="hint" id="rate-hint" hidden></p>
+        <dl class="equivalents" id="equivalents" hidden></dl>
+      </section>
+    </div>
+  </div>
+  <div class="guide-row">
+    <p id="guide" class="guide" aria-live="polite"></p>
+    <button type="button" id="recalculate" class="recalculate" hidden>Recalculate</button>
+  </div>
+  <footer class="bottom">
+    <details id="help">
+      <summary>Controls and examples</summary>
+      <p>Tap a row to open its editor. To calculate a 5 km run in 20 minutes, pick 5K in Distance, then enter 20 in Time’s minutes drum. Pin the resulting pace, then edit Time to see how far you can go at that pace.</p>
+      <p>On RowErg or SkiErg, open Total and choose Calories. Enter a PM calorie goal and a pace to calculate time. Enter a goal and a time to calculate the required rate. Pin Time or Rate, then edit the other to calculate Calories. The numbers use the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
+      <p>The first value you enter is pinned. Editing either other row updates the third. Tap Pin to hold a different value, including a calculated one. If you edit the pinned row, it stays pinned at the new value.</p>
+      <p>Swipe the drums on a phone, or scroll or drag them on desktop. You can also tap a centered digit to type, or use the up and down keys when a drum has focus. The 0 beside each unit resets that digit. Steps carry and borrow across digits. Minutes, seconds, and hundredths wrap backward when there is nothing to borrow.</p>
+      <p>On iPhone, open this page in Safari, then choose Share, Add to Home Screen, and Open as Web App. Once loaded over HTTPS, the calculator is cached for offline use.</p>
+    </details>
+  </footer>
+  <noscript><p>Enable JavaScript to use the calculator.</p></noscript>
+</main>
+<p id="notice" role="status" hidden></p>
+<script>
+"use strict";
+
+const MI = 1609.344;
+const YD = 0.9144;
+const ERG_BASE_CALORIES = 300;
+const ERG_CAL_PER_WATT = 4 / 1.1639;
+const ERG_POWER_FACTOR = 2.8;
+const TIME_MAX = 35999999;
+const PACE_MAX = 359999;
+const dimensions = ["d", "t", "v"];
+const labels = {d: "Distance", t: "Time", v: "Speed / Pace"};
+const metric = (label, meters) => [label, meters, "m"];
+const imperial = (label, meters) => [label, meters, "i"];
+const oneKilometre = metric("1 km", 1000);
+const tenMiles = imperial("10 miles", 10 * MI);
+const runPresets = [
+  metric("400 m", 400), oneKilometre, imperial("1 mile", MI), metric("5K", 5000), metric("10K", 10000), tenMiles,
+  metric("Half marathon", 21097.5), metric("Marathon", 42195)
+];
+const ergPresets = [
+  metric("500 m", 500), oneKilometre, metric("2,000 m", 2000),
+  metric("5,000 m", 5000), metric("10,000 m", 10000), tenMiles
+];
+const sports = {
+  run: {label: "Running", mode: "p", presets: runPresets, pace: [2, 12], time: [2, 360]},
+  walk: {label: "Walking", mode: "p", presets: runPresets, pace: [5, 30], time: [5, 480]},
+  bike: {label: "Cycling", mode: "s", presets: [
+    oneKilometre, metric("10 km", 10000), tenMiles, metric("20 km", 20000), metric("40 km", 40000),
+    metric("100 km", 100000), imperial("100 mi", 100 * MI)
+  ], speed: [10, 65], time: [10, 720]},
+  swim: {label: "Swimming", short: true, mode: "p", presets: [
+    metric("50 m", 50), metric("100 m", 100), metric("400 m", 400),
+    oneKilometre, metric("1,500 m", 1500), imperial("100 yd", 100 * YD), imperial("1,650 yd", 1650 * YD), tenMiles
+  ], pace: [0.5, 5], time: [0.5, 120]},
+  row: {label: "RowErg", short: true, erg: true, mode: "p", presets: ergPresets, pace: [1, 4], time: [1, 120]},
+  ski: {label: "SkiErg", short: true, erg: true, mode: "p", presets: ergPresets, pace: [1, 4], time: [1, 120]}
+};
+
+const byId = id => document.getElementById(id);
+const $all = (selector, root = document) => [...root.querySelectorAll(selector)];
+const positive = value => Number.isFinite(value) && value > 0;
+const nonnegative = value => Number.isFinite(value) && value >= 0;
+const parseDecimal = text => /^\d*[.,]?\d+$|^\d+[.,]$/.test(text.trim())
+  ? Number(text.trim().replace(",", "."))
+  : null;
+const formatter = new Intl.NumberFormat("en-US", {useGrouping: false, maximumSignificantDigits: 11});
+const resultFormatter = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2});
+const numberText = value => nonnegative(value) ? formatter.format(value) : "";
+const resultText = value => nonnegative(value) ? resultFormatter.format(value) : "—";
+
+function blankState() {
+  return {sport: "run", du: "m", vu: "m", mode: "p", totalMode: "d", target: null, pinned: null, editor: null, cleared: false,
+    inputs: {d: null, t: null, v: null}};
+}
+
+function readUrl() {
+  const query = new URLSearchParams(location.search);
+  const model = blankState();
+  if (Object.hasOwn(sports, query.get("sport"))) model.sport = query.get("sport");
+  const sport = sports[model.sport];
+  for (const name of ["du", "vu"]) if (query.get(name) === "i") model[name] = "i";
+  const allowedModes = sport.erg ? ["p", "s", "c", "w"] : ["p", "s"];
+  const requestedMode = query.get("mode") === "e" ? "c" : query.get("mode");
+  model.mode = allowedModes.includes(requestedMode) ? requestedMode : sport.mode;
+  if (sport.erg && query.get("total") === "cal") model.totalMode = "c";
+  if (dimensions.includes(query.get("calc"))) model.target = query.get("calc");
+  if (dimensions.includes(query.get("edit"))) model.editor = query.get("edit");
+  model.cleared = Boolean(model.target && query.get("hide") === "1");
+  for (const key of dimensions) {
+    const raw = query.get(key === "d" && model.totalMode === "c" ? "cal" : key);
+    const value = raw === null || !raw.trim() ? null : Number(raw);
+    if (key !== model.target && (key === "v" ? positive(value) : nonnegative(value))) model.inputs[key] = value;
+  }
+  const pin = query.get("pin");
+  const legacyOrder = query.get("order") || "";
+  if (dimensions.includes(pin) && model.inputs[pin] != null) model.pinned = pin;
+  else model.pinned = [...legacyOrder, ...dimensions].find(key => model.inputs[key] != null) ?? null;
+  normalizePin(model);
+  if (!model.target && model.pinned) {
+    const input = dimensions.find(key => key !== model.pinned && model.inputs[key] != null);
+    if (input) {
+      model.target = otherDimension(model.pinned, input);
+      model.inputs[model.target] = null;
+    }
+  }
+  return model;
+}
+
+function syncUrl() {
+  const url = new URL(location.href);
+  const query = new URLSearchParams();
+  if (state.sport !== "run") query.set("sport", state.sport);
+  if (state.du !== "m") query.set("du", state.du);
+  if (state.vu !== "m") query.set("vu", state.vu);
+  if (state.mode !== sports[state.sport].mode) query.set("mode", state.mode);
+  if (state.totalMode === "c") query.set("total", "cal");
+  if (state.target) query.set("calc", state.target);
+  if (state.pinned) query.set("pin", state.pinned);
+  if (state.editor) query.set("edit", state.editor);
+  for (const key of dimensions) {
+    if (state.inputs[key] != null) query.set(key === "d" && state.totalMode === "c" ? "cal" : key, state.inputs[key]);
+  }
+  if (state.cleared) query.set("hide", "1");
+  url.search = query.toString();
+  url.hash = byId("help").open ? "controls" : "";
+  if (location.href !== url.href) {
+    try { history.replaceState(null, "", url.href); }
+    catch { /* Some browsers restrict URL updates for file:// documents. */ }
+  }
+  return url.href;
+}
+
+function otherDimension(first, second) {
+  return dimensions.find(key => key !== first && key !== second);
+}
+
+function normalizePin(model) {
+  if (model.inputs[model.pinned] != null) return;
+  model.pinned = dimensions.find(key => model.inputs[key] != null) ?? null;
+  if (!model.pinned) {
+    model.target = null;
+    model.cleared = false;
+  }
+}
+
+function calculated(model = state) {
+  const {d: total, t: time, v: speed} = model.inputs;
+  const values = {...model.inputs};
+  if (model.cleared) return values;
+  const rate = positive(speed) ? totalPerSecond(speed, model.totalMode) : null;
+  let value = null;
+  switch (model.target) {
+    case "d": if (nonnegative(time) && positive(rate)) value = time * rate / 100; break;
+    case "t": if (nonnegative(total) && positive(rate)) value = 100 * total / rate; break;
+    case "v":
+      if (positive(total) && positive(time)) {
+        const required = 100 * total / time;
+        value = model.totalMode === "c" ? speedFromCalories(3600 * required) : required;
+      }
+      break;
+  }
+  if (model.target && nonnegative(value)) values[model.target] = value;
+  return values;
+}
+
+function changeTotalMode(mode) {
+  if (state.totalMode === mode) return;
+  const {t: time, v: speed} = calculated({...state, cleared: false});
+  state.totalMode = mode;
+  if (state.target !== "d") {
+    const total = nonnegative(time) && positive(speed) ? time * totalPerSecond(speed, mode) / 100 : null;
+    state.inputs.d = nonnegative(total) ? total : null;
+  }
+  normalizePin(state);
+  state.cleared = false;
+}
+
+function pinDimension(key) {
+  const values = calculated();
+  if (key === state.pinned || values[key] == null) return;
+  if (key === state.target) {
+    state.target = state.pinned;
+    state.inputs = values;
+    state.inputs[state.target] = null;
+  }
+  state.pinned = key;
+  render();
+}
+
+function updateInput(key, value, source) {
+  if (value == null) {
+    if (key === state.target) state.cleared = true;
+    else {
+      state.inputs[key] = null;
+      state.cleared = false;
+    }
+    // A text field can be temporarily empty while the user replaces a pinned value.
+    if (source?.tagName !== "INPUT") normalizePin(state);
+  } else {
+    if (value === calculated()[key]) return;
+    if (!state.pinned) state.pinned = key;
+    if (key !== state.pinned) {
+      state.target = otherDimension(state.pinned, key);
+      state.inputs[state.target] = null;
+    }
+    state.inputs[key] = value;
+    state.cleared = false;
+  }
+  render(source);
+}
+
+function clearDimension(key) {
+  if (key === state.target) state.cleared = true;
+  else {
+    state.inputs[key] = null;
+    state.cleared = false;
+    normalizePin(state);
+  }
+  render();
+}
+
+function distanceUnit() {
+  const {short} = sports[state.sport];
+  if (state.du === "i") return short ? [YD, "yd"] : [MI, "mi"];
+  return short ? [1, "m"] : [1000, "km"];
+}
+
+function rateUnits() {
+  const sport = sports[state.sport];
+  const imperial = state.vu === "i";
+  const count = sport.erg ? 500 : 100;
+  const paceMeters = sport.short ? count * (imperial ? YD : 1) : imperial ? MI : 1000;
+  const paceLabel = sport.short ? count + (imperial ? " yd" : " m") : imperial ? "mi" : "km";
+  return {paceMeters, paceLabel, speedMeters: imperial ? MI : 1000, speedLabel: imperial ? "mph" : "km/h"};
+}
+
+function watts(speed) { return ERG_POWER_FACTOR * speed ** 3; }
+function speedFromWatts(power) { return Math.cbrt(power / ERG_POWER_FACTOR); }
+function caloriesPerHour(speed) { return ERG_BASE_CALORIES + watts(speed) * ERG_CAL_PER_WATT; }
+function speedFromCalories(rate) {
+  return rate > ERG_BASE_CALORIES ? speedFromWatts((rate - ERG_BASE_CALORIES) / ERG_CAL_PER_WATT) : null;
+}
+function totalPerSecond(speed, mode) { return mode === "c" ? caloriesPerHour(speed) / 3600 : speed; }
+
+const timeParts = [
+  {label: "Hours", short: "hr", step: 360000, max: 99},
+  {label: "Minutes", short: "min", step: 6000, max: 59},
+  {label: "Seconds", short: "sec", step: 100, max: 59},
+  {label: "Hundredths", short: "1/100 s", step: 1, max: 99}
+];
+const paceParts = timeParts.slice(1);
+const digitValue = (value, part) => Math.floor(Math.round(value) / part.step) % (part.max + 1);
+const pad = value => String(value).padStart(2, "0");
+
+function splitText(value, showHours = false) {
+  const ticks = Math.round(value);
+  if (!nonnegative(ticks)) return "—";
+  const hours = Math.floor(ticks / 360000);
+  const minutes = Math.floor(ticks / 6000) % (showHours ? 60 : Infinity);
+  const seconds = pad(Math.floor(ticks / 100) % 60);
+  const fraction = ticks % 100;
+  return (showHours && hours ? hours + ":" + pad(minutes) : minutes) + ":" + seconds + (fraction ? "." + pad(fraction) : "");
+}
+
+function wheelValue(key) {
+  const values = calculated();
+  if (key === "t") return values.t;
+  return positive(values.v) ? 100 * rateUnits().paceMeters / values.v : null;
+}
+
+function setWheelValue(key, ticks, source) {
+  if (key === "t") updateInput(key, ticks, source);
+  else updateInput(key, positive(ticks) ? 100 * rateUnits().paceMeters / ticks : null, source);
+}
+
+function editWheel(key, part, delta, exact = false, source) {
+  const max = key === "t" ? TIME_MAX : PACE_MAX;
+  const current = wheelValue(key);
+  const before = nonnegative(current) && current <= max + 0.49 ? Math.round(current) : 0;
+  const change = exact ? delta - digitValue(before, part) : delta;
+  if (!change && current != null) return;
+  let next = before + change * part.step;
+  if (key === "t" && next < 0 && part.step < timeParts[0].step) {
+    const cycle = (part.max + 1) * part.step;
+    next = ((next % cycle) + cycle) % cycle;
+  }
+  next = Math.min(max, Math.max(0, next));
+  if (next !== before || current == null) setWheelValue(key, next, source);
+}
+
+function selectDrumTick(wheel, index) {
+  if (wheel.index === index) return;
+  wheel.ticks[wheel.index]?.classList.remove("is-current");
+  wheel.ticks[index].classList.add("is-current");
+  wheel.index = index;
+}
+
+function drumIndex(wheel, height) {
+  return Math.max(0, Math.min(wheel.ticks.length - 1, Math.round(wheel.drum.scrollTop / height)));
+}
+
+function alignDrum(wheel) {
+  const {drum, part, ticks} = wheel;
+  const height = ticks[0].getBoundingClientRect().height;
+  if (!height) return;
+  const origin = drumIndex(wheel, height);
+  const cycle = part.max + 1;
+  const middle = cycle + (wheel.digit ?? 0);
+  const nearEnd = origin < 8 || origin >= ticks.length - 8;
+  // Use the closest copy of the digit so ordinary rollovers don't jump a full cycle.
+  const copy = Math.max(-1, Math.min(1, Math.round((origin - middle) / cycle)));
+  const index = wheel.index === null || nearEnd ? middle : middle + copy * cycle;
+  selectDrumTick(wheel, origin);
+  const top = height * index;
+  if (Math.abs(drum.scrollTop - top) <= 0.5) {
+    wheel.alignment = null;
+    return;
+  }
+  drum.scrollTop = top;
+  const aligned = drumIndex(wheel, height) === index;
+  wheel.alignment = aligned ? null : {from: origin, to: index};
+  if (aligned) selectDrumTick(wheel, index);
+}
+
+function buildWheels(id, key, parts) {
+  const group = byId(id);
+  const context = key === "t" ? "Time" : "Pace";
+  return parts.map(part => {
+    const name = context + " " + part.label.toLowerCase();
+    const item = document.createElement("div");
+    item.className = "digit";
+    item.innerHTML = '<div class="drum" role="spinbutton" tabindex="0"></div>'
+      + '<input class="drum-entry" type="text" inputmode="numeric" autocomplete="off" maxlength="2" hidden>'
+      + '<div class="digit-meta"><span class="digit-label"></span><button type="button" class="zero">0</button></div>';
+    const drum = item.querySelector(".drum");
+    const input = item.querySelector("input");
+    const zero = item.querySelector(".zero");
+    item.querySelector(".digit-label").textContent = part.short;
+    drum.setAttribute("aria-label", name);
+    drum.setAttribute("aria-valuemin", "0");
+    drum.setAttribute("aria-valuemax", part.max);
+    input.setAttribute("aria-label", "Type " + name.toLowerCase());
+    zero.setAttribute("aria-label", "Zero " + name.toLowerCase());
+    zero.title = "Zero " + name.toLowerCase();
+
+    // Keep neighboring digits visible across rollover in both directions.
+    const ticks = Array.from({length: 3 * (part.max + 1)}, (_, index) => {
+      const tick = document.createElement("span");
+      tick.className = "drum-tick";
+      tick.dataset.index = index;
+      tick.textContent = pad(index % (part.max + 1));
+      tick.setAttribute("aria-hidden", "true");
+      return tick;
+    });
+    drum.append(...ticks);
+    group.append(item);
+
+    const wheel = {drum, input, part, ticks, index: null, digit: null, alignment: null};
+    const isOpen = () => state.editor === key && (key === "t" || state.mode === "p");
+    let settleTimer;
+    function readScroll() {
+      if (!isOpen()) return;
+      const height = ticks[0].getBoundingClientRect().height;
+      if (!height) return;
+      const index = drumIndex(wheel, height);
+      // A scroll event can arrive before or after a programmatic alignment takes effect.
+      if (wheel.alignment?.to === index) {
+        wheel.alignment = null;
+        selectDrumTick(wheel, index);
+        if (index % (part.max + 1) !== (wheel.digit ?? 0)) alignDrum(wheel);
+        return;
+      }
+      if (wheel.alignment?.from === index) {
+        selectDrumTick(wheel, index);
+        return;
+      }
+      const delta = index - wheel.index;
+      if (delta) {
+        selectDrumTick(wheel, index);
+        editWheel(key, part, delta, false, wheel);
+      }
+    }
+
+    drum.addEventListener("scroll", () => {
+      readScroll();
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        if (isOpen() && !drum.classList.contains("dragging")) alignDrum(wheel);
+      }, 240);
+    }, {passive: true});
+
+    let drag = null;
+    drum.addEventListener("pointerdown", event => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      drag = {id: event.pointerId, y: event.clientY, top: drum.scrollTop, moved: false};
+    });
+    drum.addEventListener("pointermove", event => {
+      if (event.pointerId !== drag?.id || !(event.buttons & 1)) return;
+      const shift = drag.y - event.clientY;
+      if (!drag.moved && Math.abs(shift) < 5) return;
+      if (!drag.moved) {
+        drum.setPointerCapture(event.pointerId);
+        drum.classList.add("dragging");
+        drag.moved = true;
+      }
+      drum.scrollTop = drag.top + shift;
+    });
+    function finishDrag(event) {
+      if (event.pointerId !== drag?.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (!moved) return;
+      readScroll();
+      drum.classList.remove("dragging");
+      if (isOpen()) alignDrum(wheel);
+    }
+    drum.addEventListener("pointerup", finishDrag);
+    drum.addEventListener("pointercancel", finishDrag);
+    drum.addEventListener("lostpointercapture", finishDrag);
+
+    function openEntry() {
+      input.value = wheel.digit == null ? "" : pad(wheel.digit);
+      input.hidden = false;
+      input.focus({preventScroll: true});
+      input.select();
+    }
+    drum.addEventListener("click", event => {
+      if (!event.target.matches(".drum-tick")) return;
+      const offset = Number(event.target.dataset.index) - wheel.index;
+      if (offset) {
+        editWheel(key, part, offset);
+        alignDrum(wheel);
+      } else {
+        openEntry();
+      }
+    });
+    zero.addEventListener("click", () => editWheel(key, part, 0, true));
+    function arrowStep(event) {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return false;
+      event.preventDefault();
+      editWheel(key, part, event.key === "ArrowUp" ? 1 : -1);
+      return true;
+    }
+    drum.addEventListener("keydown", event => {
+      if (arrowStep(event)) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openEntry();
+      } else if (/^\d$/.test(event.key) && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        openEntry();
+        input.value = event.key;
+        input.dispatchEvent(new Event("input"));
+      }
+    });
+    input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "").slice(0, 2);
+      if (Number(input.value) > part.max) input.value = String(part.max);
+      editWheel(key, part, Number(input.value), true, input);
+    });
+    input.addEventListener("blur", () => {
+      input.hidden = true;
+      if (state.pinned === key && state.inputs[key] == null) {
+        normalizePin(state);
+        render();
+      }
+    });
+    input.addEventListener("keydown", event => {
+      if (arrowStep(event)) { input.select(); return; }
+      if (event.key === "Enter" || event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        drum.focus({preventScroll: true});
+        input.hidden = true;
+      }
+    });
+    return wheel;
+  });
+}
+
+function renderWheels(wheels, key, value, source) {
+  const max = key === "t" ? TIME_MAX : PACE_MAX;
+  const inRange = nonnegative(value) && Math.round(value) <= max;
+  for (const wheel of wheels) {
+    const {drum, input, part} = wheel;
+    wheel.digit = inRange ? digitValue(value, part) : null;
+    drum.dataset.empty = wheel.digit == null;
+    drum.setAttribute("aria-valuenow", wheel.digit ?? 0);
+    if (wheel.digit == null) drum.setAttribute("aria-valuetext", "Empty");
+    else drum.removeAttribute("aria-valuetext");
+    if (input !== source && !input.hidden) input.value = wheel.digit == null ? "" : pad(wheel.digit);
+    if (wheel !== source) alignDrum(wheel);
+  }
+}
+
+function buildPresets() {
+  const parent = byId("presets");
+  parent.replaceChildren();
+  sports[state.sport].presets.forEach(([label, meters, unit]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "preset";
+    button.textContent = label;
+    button.dataset.meters = meters;
+    button.dataset.unit = unit;
+    button.addEventListener("click", () => {
+      state.du = unit;
+      updateInput("d", meters);
+    });
+    parent.append(button);
+  });
+}
+
+function setPressed(id, attribute, value) {
+  for (const button of $all("button", byId(id))) {
+    button.setAttribute("aria-pressed", button.dataset[attribute] === value);
+  }
+}
+
+function setHint(id, text) {
+  const element = byId(id);
+  element.hidden = !text;
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function expectedRate(sport, units) {
+  if (state.mode === "s") {
+    const scale = 1000 / units.speedMeters;
+    const range = sport.speed || sport.pace.slice().reverse()
+      .map(pace => (sport.short ? sport.erg ? 0.5 : 0.1 : 1) * 60 / pace);
+    return "Typical " + range.map(value => Math.round(value * scale * 10) / 10).join("–") + " " + units.speedLabel + ".";
+  }
+  const pace = sport.pace || sport.speed.slice().reverse().map(speed => 60 / speed);
+  const scale = state.vu === "m" ? 1 : sport.short ? YD : MI / 1000;
+  return "Typical " + pace.map(value => splitText(Math.round(value * 6000 * scale / 100) * 100)).join("–") + " / " + units.paceLabel + ".";
+}
+
+function editorToggle(key) {
+  return byId("card-" + key).querySelector(".field-toggle");
+}
+
+function setEditor(key, focusEditor = false) {
+  const previous = state.editor;
+  state.editor = previous === key ? null : key;
+  render();
+  if (!state.editor && previous) editorToggle(previous).focus({preventScroll: true});
+  else if (focusEditor) {
+    const editor = byId("editor-" + key);
+    editor.tabIndex = -1;
+    editor.focus({preventScroll: true});
+  }
+}
+
+function render(source) {
+  const sport = sports[state.sport];
+  const isCalories = state.totalMode === "c";
+  const values = calculated();
+  const [distScale, distUnit] = distanceUnit();
+  const totalScale = isCalories ? 1 : distScale;
+  const totalUnit = isCalories ? "PM Cal" : distUnit;
+  const captions = sport.erg ? {d: "Total", t: "Time", v: "Rate"} : labels;
+  const totalLabel = isCalories ? "Calories" : "Distance";
+  const units = rateUnits();
+  const split = positive(values.v) ? units.paceMeters * 100 / values.v : null;
+  const speed = positive(values.v) ? values.v * 3600 / units.speedMeters : null;
+  const calRate = sport.erg && positive(values.v) ? caloriesPerHour(values.v) : null;
+  const power = sport.erg && positive(values.v) ? watts(values.v) : null;
+
+  setPressed("sports", "sport", state.sport);
+  setPressed("total-mode", "total", state.totalMode);
+  setPressed("dist-system", "unit", state.du);
+  setPressed("rate-system", "unit", state.vu);
+  setPressed("rate-mode", "mode", state.mode);
+  for (const mode of ["c", "w"]) byId("rate-mode").querySelector('[data-mode="' + mode + '"]').hidden = !sport.erg;
+  for (const key of ["d", "v"]) {
+    byId("title-" + key).textContent = captions[key];
+    byId("name-" + key).textContent = captions[key];
+  }
+  const clearTotal = document.querySelector('[data-clear="d"]');
+  clearTotal.title = "Clear " + totalLabel.toLowerCase();
+  clearTotal.setAttribute("aria-label", clearTotal.title);
+  byId("total-options").hidden = !sport.erg;
+  byId("distance-options").hidden = isCalories;
+  byId("distance-presets").hidden = isCalories;
+  byId("calorie-hint").hidden = !isCalories;
+
+  const total = byId("total");
+  const rate = byId("rate");
+  if (source !== total) {
+    total.value = values.d == null ? "" : numberText(values.d / totalScale);
+    total.removeAttribute("aria-invalid");
+  }
+  total.setAttribute("aria-label", isCalories ? "PM Calories" : "Distance in " + distUnit);
+  byId("total-unit").textContent = totalUnit;
+  for (const button of $all(".preset")) {
+    button.setAttribute("aria-pressed", +button.dataset.meters === values.d && button.dataset.unit === state.du);
+  }
+
+  const timeText = Math.round(values.t) > TIME_MAX
+    ? splitText(values.t, true) + " · exceeds the 99-hour entry limit."
+    : "Typical " + sport.time.join("–") + " min. Tap a digit to type.";
+  setHint("time-hint", timeText);
+  byId("pace-editor").hidden = state.mode !== "p";
+  byId("rate-editor").hidden = state.mode === "p";
+  byId("editors").hidden = !state.editor;
+  byId("calculator").dataset.editing = Boolean(state.editor);
+  for (const key of dimensions) {
+    const open = state.editor === key;
+    byId("editor-" + key).hidden = !open;
+    byId("card-" + key).dataset.active = open;
+    const button = editorToggle(key);
+    button.setAttribute("aria-expanded", open);
+    button.querySelector(".field-open").textContent = open ? "−" : "+";
+  }
+  if (state.editor === "t") renderWheels(timeWheels, "t", values.t, source);
+  if (state.editor === "v" && state.mode === "p") renderWheels(paceWheels, "v", split, source);
+
+  const rateValue = state.mode === "c" ? calRate : state.mode === "w" ? power : speed;
+  if (source !== rate) {
+    rate.value = numberText(rateValue);
+    rate.removeAttribute("aria-invalid");
+  }
+  byId("rate-unit").textContent = state.mode === "c" ? "PM Cal/h" : state.mode === "w" ? "W" : units.speedLabel;
+  const rateHint = state.mode === "c" ? "Concept2 monitor rate. Enter more than 300 PM Cal/h."
+    : state.mode === "w" ? "Average mechanical power in watts."
+    : state.mode === "p" && Math.round(split) > PACE_MAX
+      ? "Pace exceeds the 59-minute entry limit. Use Speed to edit."
+      : expectedRate(sport, units);
+  setHint("rate-hint", rateHint);
+
+  const speedText = speed == null ? "—" : resultText(speed) + " " + units.speedLabel;
+  const paceText = split == null ? "—" : splitText(split) + " / " + units.paceLabel;
+  const calText = calRate == null ? "—" : resultText(calRate) + " PM Cal/h";
+  const powerText = power == null ? "—" : resultText(power) + " W";
+  const rateText = {p: paceText, s: speedText, c: calText, w: powerText};
+  byId("value-d").textContent = values.d == null ? "—"
+    : (isCalories ? resultText(values.d) : numberText(values.d / distScale)) + " " + totalUnit;
+  byId("value-t").textContent = values.t == null ? "—" : splitText(values.t, true);
+  byId("value-v").textContent = rateText[state.mode];
+  const showErgRates = sport.erg && (isCalories || state.mode === "c" || state.mode === "w");
+  const equivalents = showErgRates ? ["p", "c", "w"] : ["p", "s"];
+  setHint("value-v-extra", speed == null ? "" : equivalents.filter(mode => mode !== state.mode).map(mode => rateText[mode]).join(" · "));
+
+  const entries = [];
+  if (sport.erg) {
+    if (state.vu === "i") entries.push(["Concept2 split", values.v == null ? "—" : splitText(50000 / values.v) + " / 500 m"]);
+    const otherTotal = positive(values.v) && nonnegative(values.t)
+      ? values.t * totalPerSecond(values.v, isCalories ? "d" : "c") / 100 : null;
+    entries.push(isCalories
+      ? ["Distance at this rate", nonnegative(otherTotal) ? resultText(otherTotal / distScale) + " " + distUnit : "—"]
+      : ["Total PM Calories", nonnegative(otherTotal) ? resultText(otherTotal) + " PM Cal" : "—"]);
+    if (!showErgRates) entries.push(["Power", powerText], ["Calories per hour", calText]);
+    if (showErgRates && state.mode !== "s") entries.push(["Speed", speedText]);
+  }
+  byId("equivalents").hidden = !entries.length;
+  byId("equivalents").innerHTML = entries.map(([name, value]) =>
+    "<div><dt>" + name + "</dt><dd>" + value + "</dd></div>").join("");
+
+  for (const key of dimensions) {
+    const result = state.target === key;
+    const pinned = state.pinned === key;
+    const card = byId("card-" + key);
+    card.dataset.result = result;
+    card.dataset.pinned = pinned;
+    const pin = card.querySelector(".pin");
+    pin.hidden = pinned || values[key] == null;
+    const status = byId("pin-status-" + key);
+    status.hidden = !pinned;
+    const toggle = editorToggle(key);
+    if (pinned) toggle.setAttribute("aria-describedby", status.id);
+    else toggle.removeAttribute("aria-describedby");
+    const name = (key === "d" ? totalLabel : captions[key]).toLowerCase();
+    pin.title = "Pin " + name;
+    pin.setAttribute("aria-label", pin.title);
+    const role = result ? "Calculated" : !pinned && state.inputs[key] != null ? "Input" : "";
+    const kind = key === "d" && sport.erg ? totalLabel : "";
+    setHint("role-" + key, [kind, role].filter(Boolean).join(" · "));
+    document.querySelector('[data-clear="' + key + '"]').disabled = values[key] == null;
+  }
+  const guide = byId("guide");
+  const missing = dimensions.filter(key => key !== state.target && values[key] == null);
+  const names = keys => keys.map(item => (item === "d" ? totalLabel : captions[item]).toLowerCase()).join(" and ");
+  byId("recalculate").hidden = !state.cleared;
+  const nextResult = state.editor === state.pinned ? state.target
+    : state.editor && state.pinned && otherDimension(state.editor, state.pinned);
+  const message = !state.pinned ? "Enter any two values."
+    : !state.target ? "Enter a second value."
+    : state.cleared ? "Result cleared."
+    : missing.length ? "Set " + names(missing) + " to calculate " + names([state.target]) + "."
+    : state.target === "v" && (!values.d || !values.t) ? totalLabel + " and time must both be greater than zero to calculate " + names(["v"]) + "."
+    : isCalories && state.target === "v" && 360000 * values.d / values.t <= ERG_BASE_CALORIES
+      ? "A moving split requires more than 300 PM Cal/h. Increase Calories or shorten the time."
+    : values[state.target] == null ? "The result exceeds the numeric range."
+    : nextResult ? "Changing " + names([state.editor]) + " updates " + names([nextResult]) + "." : "";
+  if (guide.textContent !== message) guide.textContent = message;
+  syncUrl();
+}
+
+let state = readUrl();
+const timeWheels = buildWheels("time-wheels", "t", timeParts);
+const paceWheels = buildWheels("pace-wheels", "v", paceParts);
+
+for (const [key, sport] of Object.entries(sports)) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.dataset.sport = key;
+  button.textContent = sport.label;
+  button.addEventListener("click", () => {
+    if (key === state.sport) return;
+    if (!sport.erg) changeTotalMode("d");
+    state.sport = key;
+    state.mode = sport.mode;
+    buildPresets();
+    render();
+  });
+  byId("sports").append(button);
+}
+
+for (const button of $all("[data-edit]")) {
+  button.addEventListener("click", event => setEditor(button.dataset.edit, event.detail === 0));
+}
+for (const button of $all(".done")) button.addEventListener("click", () => setEditor(null));
+byId("calculator").addEventListener("keydown", event => {
+  if (event.key === "Escape" && state.editor) setEditor(null);
+});
+for (const button of $all("[data-pin]")) button.addEventListener("click", () => {
+  const key = button.dataset.pin;
+  pinDimension(key);
+  if (button.hidden) editorToggle(key).focus({preventScroll: true});
+});
+byId("recalculate").addEventListener("click", () => {
+  state.cleared = false;
+  render();
+});
+for (const button of $all("[data-clear]")) button.addEventListener("click", () => clearDimension(button.dataset.clear));
+for (const button of $all("[data-total]")) button.addEventListener("click", () => {
+  changeTotalMode(button.dataset.total);
+  render();
+});
+for (const [id, key] of [["dist-system", "du"], ["rate-system", "vu"]]) {
+  for (const button of $all("button", byId(id))) button.addEventListener("click", () => {
+    state[key] = button.dataset.unit;
+    render();
+  });
+}
+for (const button of $all("[data-mode]")) button.addEventListener("click", () => {
+  state.mode = button.dataset.mode;
+  render();
+});
+
+const totalInput = byId("total");
+const rateInput = byId("rate");
+totalInput.addEventListener("input", () => {
+  const typed = parseDecimal(totalInput.value);
+  const scale = state.totalMode === "c" ? 1 : distanceUnit()[0];
+  const value = nonnegative(typed) && nonnegative(typed * scale) ? typed * scale : null;
+  totalInput.setAttribute("aria-invalid", Boolean(totalInput.value.trim() && value == null));
+  updateInput("d", value, totalInput);
+});
+rateInput.addEventListener("input", () => {
+  const typed = parseDecimal(rateInput.value);
+  let speed = null;
+  if (positive(typed)) {
+    if (state.mode === "c") speed = speedFromCalories(typed);
+    if (state.mode === "w") speed = speedFromWatts(typed);
+    if (state.mode === "s") speed = typed * rateUnits().speedMeters / 3600;
+  }
+  const value = positive(speed) ? speed : null;
+  rateInput.setAttribute("aria-invalid", Boolean(rateInput.value.trim() && value == null));
+  updateInput("v", value, rateInput);
+});
+for (const input of [totalInput, rateInput]) {
+  input.addEventListener("blur", () => {
+    normalizePin(state);
+    render();
+  });
+  input.addEventListener("keydown", event => { if (event.key === "Enter") input.blur(); });
+}
+
+let noticeTimer;
+function notify(message) {
+  const notice = byId("notice");
+  clearTimeout(noticeTimer);
+  notice.hidden = false;
+  notice.textContent = message;
+  noticeTimer = setTimeout(() => { notice.hidden = true; }, 2600);
+}
+
+byId("reset").addEventListener("click", () => {
+  state = blankState();
+  byId("help").open = false;
+  buildPresets();
+  render();
+});
+byId("share").addEventListener("click", async () => {
+  const url = syncUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    notify("Calculator link copied");
+  } catch {
+    window.prompt("Copy this calculator link", url);
+  }
+});
+byId("help").open = location.hash === "#controls";
+byId("help").addEventListener("toggle", syncUrl);
+window.addEventListener("popstate", () => {
+  state = readUrl();
+  byId("help").open = location.hash === "#controls";
+  buildPresets();
+  render();
+});
+buildPresets();
+render();
+
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
