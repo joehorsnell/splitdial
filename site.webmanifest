@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "SplitDial v2",
-  "short_name": "SplitDial v2",
+  "name": "SplitDial",
+  "short_name": "SplitDial",
   "description": "Sports pace and Concept2 PM5 calorie calculator",
   "start_url": "./",
   "scope": "./",
