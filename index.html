@@ -67,7 +67,7 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
 }
 .calculator { display: grid; gap: 9px; align-items: start; margin-top: 9px; }
 .calculator[data-editing=true] { grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); }
-.fields { border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+.fields { container-type: inline-size; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
 .field { display: flex; align-items: stretch; min-width: 0; }
 .field + .field { border-top: 1px solid var(--line); }
 .field[data-result=true] { background: #edf8f4; }
@@ -84,8 +84,51 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
 .field[data-pinned=true] .field-role { color: var(--teal-dark); }
 .reading { min-width: 0; margin-left: auto; text-align: right; }
 .field-value { display: block; overflow-wrap: anywhere; font-size: clamp(1.1rem, 3.7vw, 1.45rem); font-weight: 750; letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1.15; }
-.field-secondary { display: block; overflow-wrap: anywhere; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; font-weight: 650; line-height: 1.2; }
 .field-open { width: 18px; text-align: center; flex: none; color: var(--teal-dark); font-weight: 750; }
+.choice-row .field-toggle { flex: none; padding-right: 8px; }
+.choice-row .field-name { min-width: 4.2rem; }
+.value-choices {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px; padding: 5px 5px 5px 0;
+}
+.value-choices[data-single=true] { grid-template-columns: minmax(0,1fr); }
+.value-choice {
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
+  min-height: 48px; padding: 5px 2px; border: 1px solid transparent; border-radius: 9px;
+  background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere; line-height: 1.15;
+}
+.value-label { font-size: .8125rem; color: var(--muted); font-weight: 650; }
+.value-reading { font-size: 1.125rem; font-weight: 750; letter-spacing: -.025em; }
+.value-unit { font-size: .8125rem; font-weight: 650; white-space: nowrap; letter-spacing: 0; }
+.field[data-active=true] .value-choice { background: var(--surface); }
+.field[data-result=true] .value-choice { background: var(--surface); color: var(--teal-dark); }
+@media (hover: hover) {
+  .field .value-choice:hover { background: var(--mint); }
+}
+.field .value-choice[aria-expanded=true] { background: var(--mint); border-color: var(--teal); color: var(--teal-dark); }
+.value-choice[aria-expanded=true] .value-label { color: inherit; }
+@container (max-width: 460px) {
+  .choice-row .field-toggle { padding-right: 4px; }
+  .value-label, .value-unit { font-size: .75rem; }
+  .value-reading { font-size: 1rem; }
+  .value-choices { padding-right: 3px; }
+  /* Put the unit beside its label to keep fractional splits on one line. */
+  .value-choice { flex-flow: row wrap; align-content: center; column-gap: 3px; }
+  .value-with-unit { display: contents; }
+  .value-amount { order: 1; flex-basis: 100%; }
+  .value-unit { color: var(--muted); }
+  .value-choice[aria-expanded=true] .value-unit { color: inherit; }
+}
+@container (max-width: 393px) {
+  .field-icon { display: none; }
+  .field-toggle { padding-left: 8px; }
+}
+@container (max-width: 345px) {
+  .choice-row .field-name { min-width: 0; }
+  .choice-row .field-toggle { max-width: 78px; }
+  .value-reading { font-size: .875rem; }
+}
 .pin, .clear { width: 38px; align-self: center; min-height: 44px; flex: none; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
 .clear { margin-right: 3px; font-size: 1.24rem; line-height: 1; }
 .pin-slot { width: 54px; min-height: 44px; align-self: center; flex: none; display: grid; align-items: center; }
@@ -100,16 +143,52 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
 }
 .editors { min-width: 0; }
 .editor { padding: 10px 13px 11px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-.editor-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-.editor-head h2 { margin: 0; font-size: 1rem; letter-spacing: -.025em; }
+.editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+.editor-head h2 { margin: 0 auto 0 0; font-size: 1rem; letter-spacing: -.025em; }
+.editor-head .segmented button { min-height: 34px; padding-inline: 6px; }
 .done { min-height: 36px; padding: 0 10px; border: 0; border-radius: 7px; color: var(--teal-dark); background: var(--mint); font-weight: 750; font-size: .875rem; }
 .done:hover { background: #c9ebe0; }
 .options { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; }
 .options .segmented button { min-height: 34px; padding-inline: 6px; }
 .options-label, .preset-title { font-size: .875rem; font-weight: 700; color: var(--muted); }
-.numeric { display: flex; align-items: center; gap: 8px; background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 3px 10px; min-height: 49px; }
-.numeric input { width: 100%; min-width: 0; padding: 5px 0; border: 0; background: transparent; font-size: 1.45rem; font-weight: 720; font-variant-numeric: tabular-nums; }
-.numeric span { color: var(--muted); font-size: .875rem; font-weight: 650; white-space: nowrap; }
+.number-wheel {
+  --row: 44px;
+  position: relative; overflow: hidden; height: calc(3 * var(--row));
+  touch-action: pan-x pinch-zoom; user-select: none; -webkit-user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.number-wheel::before {
+  content: ""; position: absolute; inset: var(--row) 0;
+  border-radius: 9px; background: var(--mint);
+}
+.number-track { position: relative; top: calc(-1 * var(--row)); }
+.number-tick, .number-entry {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  background: transparent; border: 0; border-radius: 9px;
+  height: var(--row); width: 100%; padding: 0 8px; white-space: nowrap;
+}
+.number-tick { color: var(--muted); font-weight: 580; font-size: 1.05rem; cursor: ns-resize; }
+.number-tick:disabled { visibility: hidden; }
+.number-current { position: relative; color: var(--ink); font-size: 1.55rem; font-weight: 750; padding-inline: 48px; }
+.number-current strong { overflow: hidden; text-overflow: ellipsis; font-weight: inherit; }
+.number-unit, .number-type { font-size: .875rem; color: var(--teal-dark); font-weight: 680; }
+.number-type { position: absolute; right: 12px; }
+.number-current[data-empty=true] { color: var(--teal-dark); font-size: 1rem; font-weight: 680; padding-inline: 8px; }
+.number-current[data-empty=true] .number-type { display: none; }
+.number-current[data-empty=true] .number-unit { position: absolute; right: 12px; }
+.number-entry { position: absolute; inset: var(--row) 0 auto; z-index: 1; background: var(--mint); }
+.number-entry input {
+  width: 100%; min-width: 0; font-size: 1.4rem; font-weight: 720; text-align: center;
+  padding: 3px 6px; border: 0; border-radius: 6px; background: var(--surface);
+  font-variant-numeric: tabular-nums; user-select: text; -webkit-user-select: text;
+}
+.number-entry:not([hidden]) + .number-track .number-current { visibility: hidden; }
+.number-steps { margin: 3px 0 0; }
+.number-steps .segmented { flex: 1; max-width: 288px; }
+.number-steps .segmented button { flex: 1; font-variant-numeric: tabular-nums; padding-inline: 1px; }
+@media (hover: hover) {
+  .number-tick:hover { color: var(--teal-dark); }
+}
 input[aria-invalid=true] { color: #9c303b; }
 input::placeholder { color: #728296; opacity: 1; }
 .wheels {
@@ -141,6 +220,8 @@ input::placeholder { color: #728296; opacity: 1; }
   text-align: center; font-size: 1.55rem; font-weight: 750; padding: 0; border: 1px solid var(--teal);
   background: #f2faf8; border-radius: 7px; font-variant-numeric: tabular-nums;
 }
+/* A tap on Pace selects minutes for typing without blocking the first swipe. */
+.drum-entry.quick-entry { pointer-events: none; }
 .digit-meta { display: flex; align-items: center; justify-content: center; gap: 2px; }
 .digit-label { color: var(--muted); font-size: .8125rem; white-space: nowrap; }
 .zero { background: transparent; border: 0; color: var(--teal-dark); min-width: 30px; min-height: 38px; font-size: .875rem; font-weight: 750; border-radius: 7px; }
@@ -194,18 +275,26 @@ details p { line-height: 1.5; margin: 8px 0 0; }
   <div class="sports" id="sports" role="group" aria-label="Sport"></div>
   <div class="calculator" id="calculator">
     <div class="fields" role="group" aria-label="Calculator values">
-      <div class="field" id="card-d">
+      <div class="field choice-row" id="card-d">
         <button type="button" class="field-toggle" data-edit="d" aria-controls="editor-d" aria-expanded="false">
           <span class="field-icon" aria-hidden="true">↔</span>
-          <span class="field-name"><span id="name-d">Distance</span><span id="role-d" class="field-role" hidden></span></span>
-          <span class="reading"><span id="value-d" class="field-value">—</span></span>
-          <span class="field-open" aria-hidden="true">+</span>
+          <span class="field-name">Total<span id="role-d" class="field-role" hidden></span></span>
         </button>
+        <div class="value-choices" id="total-mode" role="group" aria-label="Edit total" data-single="true">
+          <button type="button" class="value-choice" data-total="d" aria-controls="editor-d">
+            <span class="value-label">Distance</span>
+            <span class="value-reading value-with-unit" id="value-d"><span class="value-amount" id="distance-amount">—</span> <span class="value-unit" id="unit-d"></span></span>
+          </button>
+          <button type="button" class="value-choice" data-total="c" aria-controls="editor-d" hidden>
+            <span class="value-label">Calories</span>
+            <span class="value-reading value-amount" id="value-cal">—</span>
+          </button>
+        </div>
         <div class="pin-slot">
           <button class="pin" type="button" data-pin="d" aria-label="Pin distance" title="Pin distance" hidden>Pin</button>
           <span class="pin-status" id="pin-status-d" hidden>Pinned</span>
         </div>
-        <button class="clear" type="button" data-clear="d" aria-label="Clear distance" title="Clear distance">×</button>
+        <button class="clear" type="button" data-clear="d" aria-label="Clear total" title="Clear total">×</button>
       </div>
       <div class="field" id="card-t">
         <button type="button" class="field-toggle" data-edit="t" aria-controls="editor-t" aria-expanded="false">
@@ -220,35 +309,46 @@ details p { line-height: 1.5; margin: 8px 0 0; }
         </div>
         <button class="clear" type="button" data-clear="t" aria-label="Clear time" title="Clear time">×</button>
       </div>
-      <div class="field" id="card-v">
+      <div class="field choice-row" id="card-v">
         <button type="button" class="field-toggle" data-edit="v" aria-controls="editor-v" aria-expanded="false">
           <span class="field-icon" aria-hidden="true">ϟ</span>
-          <span class="field-name"><span id="name-v">Speed / Pace</span><span id="role-v" class="field-role" hidden></span></span>
-          <span class="reading"><span id="value-v" class="field-value">—</span><span id="value-v-extra" class="field-secondary" hidden></span></span>
-          <span class="field-open" aria-hidden="true">+</span>
+          <span class="field-name">Rate<span id="role-v" class="field-role" hidden></span></span>
         </button>
+        <div class="value-choices" id="rate-mode" role="group" aria-label="Edit rate">
+          <button type="button" class="value-choice" data-mode="p" aria-controls="editor-v">
+            <span class="value-label">Pace</span>
+            <span class="value-reading value-with-unit"><span class="value-amount" id="value-p">—</span> <span class="value-unit" id="unit-p"></span></span>
+          </button>
+          <button type="button" class="value-choice" data-mode="s" aria-controls="editor-v">
+            <span class="value-label">Speed</span>
+            <span class="value-reading value-with-unit"><span class="value-amount" id="value-s">—</span> <span class="value-unit" id="unit-s"></span></span>
+          </button>
+          <button type="button" class="value-choice" data-mode="c" aria-controls="editor-v" hidden>
+            <span class="value-label">Cal/h</span>
+            <span class="value-reading value-amount" id="value-c">—</span>
+          </button>
+          <button type="button" class="value-choice" data-mode="w" aria-controls="editor-v" hidden>
+            <span class="value-label">Watts</span>
+            <span class="value-reading value-amount" id="value-w">—</span>
+          </button>
+        </div>
         <div class="pin-slot">
           <button class="pin" type="button" data-pin="v" aria-label="Pin speed and pace" title="Pin speed and pace" hidden>Pin</button>
           <span class="pin-status" id="pin-status-v" hidden>Pinned</span>
         </div>
-        <button class="clear" type="button" data-clear="v" aria-label="Clear speed and pace" title="Clear speed and pace">×</button>
+        <button class="clear" type="button" data-clear="v" aria-label="Clear rate" title="Clear rate">×</button>
       </div>
     </div>
     <div class="editors" id="editors" hidden>
       <section class="editor" id="editor-d" aria-labelledby="title-d" hidden>
-        <div class="editor-head"><h2 id="title-d">Distance</h2><button class="done" type="button">Done</button></div>
-        <div class="options" id="total-options" hidden>
-          <div class="segmented" id="total-mode" role="group" aria-label="Total type">
-            <button type="button" data-total="d">Distance</button><button type="button" data-total="c">Calories</button>
-          </div>
-        </div>
-        <div class="options" id="distance-options">
-          <span class="options-label">Units</span>
+        <div class="editor-head">
+          <h2 id="title-d">Distance</h2>
           <div class="segmented" id="dist-system" role="group" aria-label="Distance units">
             <button type="button" data-unit="m">Metric</button><button type="button" data-unit="i">Imperial</button>
           </div>
+          <button class="done" type="button">Done</button>
         </div>
-        <div class="numeric"><input id="total" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" aria-label="Distance"><span id="total-unit"></span></div>
+        <div id="total-editor"></div>
         <div id="distance-presets">
           <div class="preset-title">Common distances</div>
           <div class="presets" id="presets" role="group" aria-label="Distance presets"></div>
@@ -261,21 +361,21 @@ details p { line-height: 1.5; margin: 8px 0 0; }
         <p class="hint" id="time-hint" hidden></p>
       </section>
       <section class="editor" id="editor-v" aria-labelledby="title-v" hidden>
-        <div class="editor-head"><h2 id="title-v">Speed / Pace</h2><button class="done" type="button">Done</button></div>
-        <div class="options">
-          <div class="segmented" id="rate-mode" role="group" aria-label="Rate entry">
-            <button type="button" data-mode="p">Pace</button><button type="button" data-mode="s">Speed</button><button type="button" data-mode="c">Cal/h</button><button type="button" data-mode="w">Watts</button>
-          </div>
+        <div class="editor-head">
+          <h2 id="title-v">Pace</h2>
           <div class="segmented" id="rate-system" role="group" aria-label="Speed and pace units">
             <button type="button" data-unit="m">Metric</button><button type="button" data-unit="i">Imperial</button>
           </div>
+          <button class="done" type="button">Done</button>
         </div>
         <div id="pace-editor">
           <div class="wheels" id="pace-wheels" role="group" aria-label="Pace"></div>
         </div>
-        <div class="numeric" id="rate-editor" hidden><input id="rate" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" aria-labelledby="title-v rate-unit"><span id="rate-unit"></span></div>
+        <div id="rate-editor" hidden></div>
         <p class="hint" id="rate-hint" hidden></p>
-        <dl class="equivalents" id="equivalents" hidden></dl>
+        <dl class="equivalents" id="equivalents" hidden>
+          <div><dt>Concept2 split</dt><dd id="metric-split">—</dd></div>
+        </dl>
       </section>
     </div>
   </div>
@@ -286,16 +386,42 @@ details p { line-height: 1.5; margin: 8px 0 0; }
   <footer class="bottom">
     <details id="help">
       <summary>Controls and examples</summary>
-      <p>Tap a row to open its editor. To calculate a 5 km run in 20 minutes, pick 5K in Distance, then enter 20 in Time’s minutes drum. Pin the resulting pace, then edit Time to see how far you can go at that pace.</p>
-      <p>On RowErg or SkiErg, open Total and choose Calories. Enter a PM calorie goal and a pace to calculate time. Enter a goal and a time to calculate the required rate. Pin Time or Rate, then edit the other to calculate Calories. The numbers use the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
+      <p>Tap Distance in the Total row and choose 5K. Enter 20 in Time’s minutes drum to see your pace. Pin Rate, then edit Time to see how far you can go at that pace.</p>
+      <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. RowErg and SkiErg also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
+      <p>On RowErg or SkiErg, tap Distance or Calories in Total. Enter a goal and a pace to calculate time, or a goal and a time to calculate rate. The other total appears when the rate is known. If Total is pinned, the label under Total shows which goal stays fixed. Entering a new goal replaces the previous one.</p>
+      <p>Erg calories are estimates using the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
       <p>The first value you enter is pinned. Editing either other row updates the third. Tap Pin to hold a different value, including a calculated one. If you edit the pinned row, it stays pinned at the new value.</p>
-      <p>Swipe the drums on a phone, or scroll or drag them on desktop. You can also tap a centered digit to type, or use the up and down keys when a drum has focus. The 0 beside each unit resets that digit. Steps carry and borrow across digits. Minutes, seconds, and hundredths wrap backward when there is nothing to borrow.</p>
+      <p>On a phone or tablet, tap Distance to see the drum and presets. Tap the centre of any drum to open the keyboard. On desktop, click Distance, Calories, Speed, Cal/h or Watts to type straight away. Clicking Pace selects the minutes.</p>
+      <p>Swipe a drum on your phone, or drag, scroll or use the up and down keys on desktop. Step sets how much each notch adds or subtracts. It keeps any extra decimal places you enter.</p>
+      <p>For distance, you can also type or paste 5k, 400m, 13.1mi or HM for a half marathon. A decimal point or comma works in any number field.</p>
+      <p>In Time and Pace, the 0 beside each unit resets that digit. Steps carry and borrow across digits. Minutes, seconds and hundredths wrap backward when there is nothing to borrow.</p>
       <p>On iPhone, open this page in Safari, then choose Share, Add to Home Screen, and Open as Web App. Once loaded over HTTPS, the calculator is cached for offline use.</p>
     </details>
   </footer>
   <noscript><p>Enable JavaScript to use the calculator.</p></noscript>
 </main>
 <p id="notice" role="status" hidden></p>
+<template id="number-editor">
+  <div class="number-wheel">
+    <div class="number-entry" hidden>
+      <input type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <span class="number-unit"></span>
+    </div>
+    <div class="number-track">
+      <span class="number-tick" data-offset="-2" aria-hidden="true"></span>
+      <button class="number-tick" data-offset="-1" type="button" tabindex="-1"></button>
+      <button type="button" class="number-tick number-current" role="spinbutton" aria-valuemin="0">
+        <strong></strong><span class="number-unit"></span><span class="number-type" aria-hidden="true">Type</span>
+      </button>
+      <button class="number-tick" data-offset="1" type="button" tabindex="-1"></button>
+      <span class="number-tick" data-offset="2" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="options number-steps">
+    <span class="options-label">Step</span>
+    <div class="segmented" role="group"></div>
+  </div>
+</template>
 <script>
 "use strict";
 
@@ -307,7 +433,7 @@ const ERG_POWER_FACTOR = 2.8;
 const TIME_MAX = 35999999;
 const PACE_MAX = 359999;
 const dimensions = ["d", "t", "v"];
-const labels = {d: "Distance", t: "Time", v: "Speed / Pace"};
+const labels = {d: "Distance", t: "Time", v: "Rate"};
 const metric = (label, meters) => [label, meters, "m"];
 const imperial = (label, meters) => [label, meters, "i"];
 const oneKilometre = metric("1 km", 1000);
@@ -347,9 +473,19 @@ const resultFormatter = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2
 const numberText = value => nonnegative(value) ? formatter.format(value) : "";
 const resultText = value => nonnegative(value) ? resultFormatter.format(value) : "—";
 
+const numberSteps = {
+  distance: {options: [1, 0.1, 0.01, 0.001], initial: 1},
+  swim: {options: [100, 50, 25, 1], initial: 100},
+  erg: {options: [1000, 100, 10, 1], initial: 1000},
+  calories: {options: [10, 5, 1, 0.1], initial: 1},
+  speed: {options: [1, 0.1, 0.01], initial: 1},
+  watts: {options: [50, 10, 5, 1], initial: 5},
+  calRate: {options: [100, 50, 10, 1], initial: 10}
+};
+
 function blankState() {
-  return {sport: "run", du: "m", vu: "m", mode: "p", totalMode: "d", target: null, pinned: null, editor: null, cleared: false,
-    inputs: {d: null, t: null, v: null}};
+  return {sport: "run", du: "m", vu: "m", mode: "p", totalMode: "d", editTotal: null, target: null, pinned: null, editor: null, cleared: false,
+    steps: {}, inputs: {d: null, t: null, v: null}};
 }
 
 function readUrl() {
@@ -357,6 +493,10 @@ function readUrl() {
   const model = blankState();
   if (Object.hasOwn(sports, query.get("sport"))) model.sport = query.get("sport");
   const sport = sports[model.sport];
+  for (const [kind, {options, initial}] of Object.entries(numberSteps)) {
+    const step = Number(query.get(kind + "Step"));
+    if (step !== initial && options.includes(step)) model.steps[kind] = step;
+  }
   for (const name of ["du", "vu"]) if (query.get(name) === "i") model[name] = "i";
   const allowedModes = sport.erg ? ["p", "s", "c", "w"] : ["p", "s"];
   const requestedMode = query.get("mode") === "e" ? "c" : query.get("mode");
@@ -364,6 +504,10 @@ function readUrl() {
   if (sport.erg && query.get("total") === "cal") model.totalMode = "c";
   if (dimensions.includes(query.get("calc"))) model.target = query.get("calc");
   if (dimensions.includes(query.get("edit"))) model.editor = query.get("edit");
+  if (sport.erg && model.editor === "d") {
+    const editTotal = query.get("editTotal");
+    if (["c", "d"].includes(editTotal) && editTotal !== model.totalMode) model.editTotal = editTotal;
+  }
   model.cleared = Boolean(model.target && query.get("hide") === "1");
   for (const key of dimensions) {
     const raw = query.get(key === "d" && model.totalMode === "c" ? "cal" : key);
@@ -396,6 +540,8 @@ function syncUrl() {
   if (state.target) query.set("calc", state.target);
   if (state.pinned) query.set("pin", state.pinned);
   if (state.editor) query.set("edit", state.editor);
+  if (state.editTotal) query.set("editTotal", state.editTotal);
+  for (const [kind, step] of Object.entries(state.steps)) query.set(kind + "Step", step);
   for (const key of dimensions) {
     if (state.inputs[key] != null) query.set(key === "d" && state.totalMode === "c" ? "cal" : key, state.inputs[key]);
   }
@@ -442,21 +588,34 @@ function calculated(model = state) {
   return values;
 }
 
+// The selected editor can differ from the goal being held fixed. A distance
+// alone has no calorie equivalent, and opening the other field must be safe.
+function totalEntryMode() {
+  return state.editTotal ?? state.totalMode;
+}
+
+function totalFor(mode, values) {
+  if (mode === state.totalMode) return values.d;
+  if (values.d == null || !positive(values.v) || !nonnegative(values.t)) return null;
+  const other = values.t * totalPerSecond(values.v, mode) / 100;
+  return nonnegative(other) ? other : null;
+}
+
 function changeTotalMode(mode) {
   if (state.totalMode === mode) return;
-  const {t: time, v: speed} = calculated({...state, cleared: false});
+  const values = calculated({...state, cleared: false});
+  if (state.target !== "d") state.inputs.d = totalFor(mode, values);
   state.totalMode = mode;
-  if (state.target !== "d") {
-    const total = nonnegative(time) && positive(speed) ? time * totalPerSecond(speed, mode) / 100 : null;
-    state.inputs.d = nonnegative(total) ? total : null;
-  }
+  state.editTotal = null;
   normalizePin(state);
-  state.cleared = false;
 }
 
 function pinDimension(key) {
   const values = calculated();
   if (key === state.pinned || values[key] == null) return;
+  if (key === "d" && state.editTotal && totalFor(state.editTotal, values) != null) {
+    changeTotalMode(state.editTotal);
+  }
   if (key === state.target) {
     state.target = state.pinned;
     state.inputs = values;
@@ -476,7 +635,13 @@ function updateInput(key, value, source) {
     // A text field can be temporarily empty while the user replaces a pinned value.
     if (source?.tagName !== "INPUT") normalizePin(state);
   } else {
-    if (value === calculated()[key]) return;
+    if (key === "d" && state.editTotal) {
+      state.totalMode = state.editTotal;
+      state.editTotal = null;
+    } else if (value === calculated()[key]) {
+      render(source);
+      return;
+    }
     if (!state.pinned) state.pinned = key;
     if (key !== state.pinned) {
       state.target = otherDimension(state.pinned, key);
@@ -489,6 +654,10 @@ function updateInput(key, value, source) {
 }
 
 function clearDimension(key) {
+  if (key === "d") {
+    state.totalMode = totalEntryMode();
+    state.editTotal = null;
+  }
   if (key === state.target) state.cleared = true;
   else {
     state.inputs[key] = null;
@@ -697,12 +866,15 @@ function buildWheels(id, key, parts) {
     drum.addEventListener("pointercancel", finishDrag);
     drum.addEventListener("lostpointercapture", finishDrag);
 
-    function openEntry() {
+    function openEntry(quick = false) {
       input.value = wheel.digit == null ? "" : pad(wheel.digit);
+      input.classList.toggle("quick-entry", quick);
+      input.placeholder = quick ? "00" : "";
       input.hidden = false;
-      input.focus({preventScroll: true});
+      input.focus({preventScroll: !quick});
       input.select();
     }
+    wheel.openEntry = openEntry;
     drum.addEventListener("click", event => {
       if (!event.target.matches(".drum-tick")) return;
       const offset = Number(event.target.dataset.index) - wheel.index;
@@ -772,6 +944,262 @@ function renderWheels(wheels, key, value, source) {
   }
 }
 
+function distanceKind() {
+  if (totalEntryMode() === "c") return "calories";
+  if (sports[state.sport].erg) return "erg";
+  return state.sport === "swim" ? "swim" : "distance";
+}
+
+function rateKind() {
+  return state.mode === "c" ? "calRate" : state.mode === "w" ? "watts" : "speed";
+}
+
+function toCalculatorValue(kind, value) {
+  switch (kind) {
+    case "calories": return value;
+    case "calRate": return speedFromCalories(value);
+    case "watts": return speedFromWatts(value);
+    case "speed": return value * rateUnits().speedMeters / 3600;
+    default: return value * distanceUnit()[0];
+  }
+}
+
+function distanceShortcut(text) {
+  if (/^hm$/i.test(text)) return [21097.5, "m"];
+  const match = text.match(/^([\d.,]+)\s*(km?|m|mi|yd)$/i);
+  if (!match) return null;
+  const value = parseDecimal(match[1]);
+  if (!nonnegative(value)) return null;
+  const suffix = match[2].toLowerCase();
+  const scale = {k: 1000, km: 1000, mi: MI, yd: YD, m: 1}[suffix];
+  return [value * scale, suffix === "mi" || suffix === "yd" ? "i" : "m"];
+}
+
+function buildNumberEditor(id, key) {
+  const editor = byId(id + "-editor");
+  editor.append(byId("number-editor").content.cloneNode(true));
+  const wheel = editor.querySelector(".number-wheel");
+  const track = editor.querySelector(".number-track");
+  const centre = editor.querySelector(".number-current");
+  const reading = centre.querySelector("strong");
+  const unitLabel = centre.querySelector(".number-unit");
+  const ticks = $all("[data-offset]", track);
+  const entry = editor.querySelector(".number-entry");
+  const input = entry.querySelector("input");
+  const entryUnit = entry.querySelector(".number-unit");
+  const steps = editor.querySelector(".segmented");
+  input.id = id;
+  let kind, step, current;
+  let draft = null;
+  let drag = null;
+  let wheelDelta = 0;
+  let wheelTimer;
+  let skipClick = false;
+
+  function draw(value, unit, label, source) {
+    const nextKind = key === "d" ? distanceKind() : rateKind();
+    const {options, initial} = numberSteps[nextKind];
+    if (kind !== nextKind) {
+      kind = nextKind;
+      steps.replaceChildren();
+      for (const amount of options) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = amount;
+        button.dataset.step = amount;
+        button.addEventListener("click", () => {
+          if (amount === initial) delete state.steps[kind];
+          else state.steps[kind] = amount;
+          render();
+        });
+        steps.append(button);
+      }
+    }
+    step = state.steps[kind] ?? initial;
+    steps.setAttribute("aria-label", label + " step in " + unit);
+    for (const button of steps.children) {
+      button.setAttribute("aria-pressed", Number(button.dataset.step) === step);
+    }
+    current = value;
+    const unitName = label + " in " + unit;
+    input.setAttribute("aria-label", unitName);
+    centre.setAttribute("aria-label", unitName + ". Tap or press Enter to type.");
+    centre.setAttribute("aria-valuemin", kind === "calRate" ? ERG_BASE_CALORIES : 0);
+    centre.setAttribute("aria-valuenow", value ?? (kind === "calRate" ? ERG_BASE_CALORIES : 0));
+    centre.setAttribute("aria-valuetext", value == null ? "Empty" : numberText(value) + " " + unit);
+    centre.dataset.empty = value == null;
+    reading.textContent = value == null ? "Tap to type" : numberText(value);
+    unitLabel.textContent = unit;
+    entryUnit.textContent = unit;
+    if (source !== input) input.value = numberText(value);
+    for (const tick of ticks) {
+      const neighbour = shifted(Number(tick.dataset.offset));
+      tick.disabled = neighbour == null;
+      tick.textContent = neighbour == null ? "" : numberText(neighbour) + " " + unit;
+    }
+  }
+
+  // The chosen step is relative to the exact input, including fractional presets.
+  function shifted(count) {
+    const floor = kind === "calRate" ? ERG_BASE_CALORIES : 0;
+    const base = current ?? floor;
+    const next = Number((base + count * step).toPrecision(13));
+    if (next > floor && Number.isFinite(next)) return next;
+    if (key === "d" && base > 0 && base + (count + 1) * step > 0) return 0;
+    return null;
+  }
+
+  function move(count) {
+    const next = shifted(count);
+    if (next == null) return false;
+    const value = toCalculatorValue(kind, next);
+    if (!nonnegative(value)) return false;
+    updateInput(key, value);
+    return true;
+  }
+
+  function openEntry(firstCharacter) {
+    if (!entry.hidden) return;
+    draft = {original: {...state, inputs: {...state.inputs}}, text: input.value};
+    entry.hidden = false;
+    input.focus();
+    input.select();
+    if (firstCharacter) {
+      input.value = firstCharacter;
+      input.dispatchEvent(new Event("input"));
+    }
+  }
+
+  input.addEventListener("input", () => {
+    if (!draft) return;
+    const text = input.value.trim();
+    const isDistance = key === "d" && totalEntryMode() === "d";
+    const shortcut = isDistance && distanceShortcut(text);
+    const partial = isDistance && (/^h$/i.test(text) || /^[\d.,]+\s*y$/i.test(text));
+    if (!shortcut && !partial && !/^\d*[.,]?\d*$/.test(text)) {
+      const cursor = input.selectionStart - (input.value.length - draft.text.length);
+      input.value = draft.text;
+      input.setSelectionRange(Math.max(0, cursor), Math.max(0, cursor));
+      return;
+    }
+    draft.text = input.value;
+    entryUnit.hidden = Boolean(shortcut || partial);
+    const typed = parseDecimal(text);
+    if (!shortcut && typed == null) {
+      input.removeAttribute("aria-invalid");
+      return;
+    }
+    if (isDistance) state.du = shortcut ? shortcut[1] : draft.original.du;
+    const value = shortcut ? shortcut[0] : toCalculatorValue(kind, typed);
+    const valid = key === "d" ? nonnegative(value) : positive(value);
+    input.setAttribute("aria-invalid", !valid);
+    if (valid) updateInput(key, value, input);
+  });
+
+  input.addEventListener("blur", () => {
+    entry.hidden = true;
+    entryUnit.hidden = false;
+    input.removeAttribute("aria-invalid");
+    const blank = !input.value.trim() && !draft.cancelled;
+    draft = null;
+    if (blank && current != null) clearDimension(key);
+    else render();
+  });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Escape" || event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        state = draft.original;
+        draft.cancelled = true;
+      }
+      input.blur();
+      centre.focus({preventScroll: true});
+    }
+  });
+
+  wheel.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      move(event.key === "ArrowUp" ? 1 : -1);
+      if (!entry.hidden) {
+        draft.text = input.value;
+        entryUnit.hidden = false;
+        input.removeAttribute("aria-invalid");
+        input.select();
+      }
+    } else if (event.target === centre && (/^[0-9.,]$/.test(event.key) ||
+        (key === "d" && totalEntryMode() === "d" && /^h$/i.test(event.key)))) {
+      event.preventDefault();
+      openEntry(event.key);
+    }
+  });
+  track.addEventListener("click", event => {
+    if (skipClick && event.detail) return;
+    const button = event.target.closest("button");
+    if (button === centre) openEntry();
+    else if (button) move(Number(button.dataset.offset));
+  });
+
+  wheel.addEventListener("wheel", event => {
+    if (event.ctrlKey || !event.deltaY) return;
+    event.preventDefault();
+    if (!entry.hidden) input.blur();
+    const row = centre.getBoundingClientRect().height;
+    const delta = event.deltaMode ? Math.sign(event.deltaY) * row : event.deltaY;
+    if (Math.sign(delta) !== Math.sign(wheelDelta)) wheelDelta = 0;
+    wheelDelta += delta;
+    if (Math.abs(wheelDelta) >= row / 2) {
+      move(Math.sign(wheelDelta));
+      wheelDelta = 0;
+    }
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheelDelta = 0; }, 150);
+  }, {passive: false});
+
+  wheel.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    skipClick = false;
+    drag = {id: event.pointerId, x: event.clientX, start: event.clientY, row: centre.getBoundingClientRect().height, moving: false};
+  });
+  wheel.addEventListener("pointermove", event => {
+    if (event.pointerId !== drag?.id) return;
+    const distance = drag.start - event.clientY;
+    if (!drag.moving) {
+      // Let a horizontal gesture select text. A vertical gesture spins immediately.
+      const across = Math.abs(event.clientX - drag.x);
+      if (across >= 6 && across > Math.abs(distance)) { drag = null; return; }
+      if (Math.abs(distance) < 6) return;
+      wheel.setPointerCapture(event.pointerId);
+      drag.moving = true;
+      skipClick = true;
+      if (!entry.hidden) input.blur();
+    }
+    const stops = Math.round(distance / drag.row);
+    if (stops) {
+      const direction = Math.sign(stops);
+      for (let i = 0; i < Math.abs(stops); i++) {
+        if (!move(direction)) break;
+      }
+      drag.start = event.clientY + distance - stops * drag.row;
+    }
+    const shift = event.clientY - drag.start;
+    track.style.transform = "translateY(" + (shift > 0 && shifted(-1) == null ? 0 : shift) + "px)";
+  });
+  function settle(event) {
+    if (event.pointerId !== drag?.id) return;
+    drag = null;
+    track.style.transform = "";
+  }
+  wheel.addEventListener("pointerup", settle);
+  wheel.addEventListener("pointercancel", settle);
+  wheel.addEventListener("lostpointercapture", event => {
+    if (event.target === wheel) settle(event);
+  });
+  return {draw, openEntry};
+}
+
 function buildPresets() {
   const parent = byId("presets");
   parent.replaceChildren();
@@ -818,12 +1246,47 @@ function editorToggle(key) {
   return byId("card-" + key).querySelector(".field-toggle");
 }
 
-function setEditor(key, focusEditor = false) {
+// A tap can produce a click labelled "mouse". On a touchscreen laptop,
+// check that a mouse actually pressed the same button first.
+let mousePress = null;
+document.addEventListener("pointerdown", event => {
+  mousePress = event.pointerType === "mouse" ? event.target.closest("button") : null;
+}, true);
+
+function autoTypeOnOpen(event) {
+  // Only a desktop-style primary pointer should start typing automatically.
+  if (window.matchMedia && !window.matchMedia("(pointer: fine) and (hover: hover)").matches) return false;
+  if (event.sourceCapabilities?.firesTouchEvents) return false;
+  if (event.pointerType && event.pointerType !== "mouse") return false;
+  return !navigator.maxTouchPoints || event.detail === 0 || mousePress === event.currentTarget;
+}
+
+function activeNumberEditor() {
+  if (state.editor === "d") return totalEditor;
+  if (state.editor === "v" && state.mode !== "p") return rateEditor;
+  return null;
+}
+
+function setEditor(key, event = null, mode = null) {
   const previous = state.editor;
-  state.editor = previous === key ? null : key;
+  // A value always opens its editor. Only the row heading toggles it.
+  state.editTotal = null;
+  if (key === "v" && mode) state.mode = mode;
+  if (key === "d" && mode && mode !== state.totalMode) {
+    if (state.inputs.d == null) state.totalMode = mode;
+    else state.editTotal = mode;
+  }
+  state.editor = !mode && previous === key ? null : key;
   render();
-  if (!state.editor && previous) editorToggle(previous).focus({preventScroll: true});
-  else if (focusEditor) {
+  if (!state.editor) {
+    if (previous) editorToggle(previous).focus({preventScroll: true});
+    return;
+  }
+  const autoType = autoTypeOnOpen(event);
+  const numberEditor = activeNumberEditor();
+  if (autoType && numberEditor) numberEditor.openEntry();
+  else if (autoType && mode === "p") paceWheels[0].openEntry(true);
+  else if (!mode && event.detail === 0) {
     const editor = byId("editor-" + key);
     editor.tabIndex = -1;
     editor.focus({preventScroll: true});
@@ -832,13 +1295,13 @@ function setEditor(key, focusEditor = false) {
 
 function render(source) {
   const sport = sports[state.sport];
-  const isCalories = state.totalMode === "c";
   const values = calculated();
   const [distScale, distUnit] = distanceUnit();
-  const totalScale = isCalories ? 1 : distScale;
-  const totalUnit = isCalories ? "PM Cal" : distUnit;
-  const captions = sport.erg ? {d: "Total", t: "Time", v: "Rate"} : labels;
-  const totalLabel = isCalories ? "Calories" : "Distance";
+  const distance = totalFor("d", values);
+  const calories = sport.erg ? totalFor("c", values) : null;
+  const editingCalories = totalEntryMode() === "c";
+  const totalLabel = editingCalories ? "Calories" : "Distance";
+  const goalLabel = state.totalMode === "c" ? "Calories" : "Distance";
   const units = rateUnits();
   const split = positive(values.v) ? units.paceMeters * 100 / values.v : null;
   const speed = positive(values.v) ? values.v * 3600 / units.speedMeters : null;
@@ -846,33 +1309,31 @@ function render(source) {
   const power = sport.erg && positive(values.v) ? watts(values.v) : null;
 
   setPressed("sports", "sport", state.sport);
-  setPressed("total-mode", "total", state.totalMode);
+  byId("total-mode").dataset.single = !sport.erg;
+  for (const button of totalButtons) {
+    const mode = button.dataset.total;
+    button.hidden = mode === "c" && !sport.erg;
+    button.setAttribute("aria-expanded", state.editor === "d" && mode === totalEntryMode());
+  }
   setPressed("dist-system", "unit", state.du);
   setPressed("rate-system", "unit", state.vu);
-  setPressed("rate-mode", "mode", state.mode);
-  for (const mode of ["c", "w"]) byId("rate-mode").querySelector('[data-mode="' + mode + '"]').hidden = !sport.erg;
-  for (const key of ["d", "v"]) {
-    byId("title-" + key).textContent = captions[key];
-    byId("name-" + key).textContent = captions[key];
+  for (const button of rateButtons) {
+    const mode = button.dataset.mode;
+    button.hidden = !sport.erg && (mode === "c" || mode === "w");
+    button.setAttribute("aria-expanded", state.editor === "v" && mode === state.mode);
   }
-  const clearTotal = document.querySelector('[data-clear="d"]');
-  clearTotal.title = "Clear " + totalLabel.toLowerCase();
-  clearTotal.setAttribute("aria-label", clearTotal.title);
-  byId("total-options").hidden = !sport.erg;
-  byId("distance-options").hidden = isCalories;
-  byId("distance-presets").hidden = isCalories;
-  byId("calorie-hint").hidden = !isCalories;
+  byId("title-d").textContent = totalLabel;
+  byId("title-v").textContent = {p: "Pace / " + units.paceLabel, s: "Speed", c: "Calories per hour", w: "Watts"}[state.mode];
+  byId("rate-system").hidden = state.mode === "c" || state.mode === "w";
+  byId("dist-system").hidden = editingCalories;
+  byId("distance-presets").hidden = editingCalories;
+  byId("calorie-hint").hidden = !editingCalories;
 
-  const total = byId("total");
-  const rate = byId("rate");
-  if (source !== total) {
-    total.value = values.d == null ? "" : numberText(values.d / totalScale);
-    total.removeAttribute("aria-invalid");
-  }
-  total.setAttribute("aria-label", isCalories ? "PM Calories" : "Distance in " + distUnit);
-  byId("total-unit").textContent = totalUnit;
+  const shownDistance = distance == null ? null : distance / distScale;
+  const editorTotal = editingCalories ? calories : shownDistance;
+  totalEditor.draw(editorTotal, editingCalories ? "PM Cal" : distUnit, totalLabel, source);
   for (const button of $all(".preset")) {
-    button.setAttribute("aria-pressed", +button.dataset.meters === values.d && button.dataset.unit === state.du);
+    button.setAttribute("aria-pressed", +button.dataset.meters === distance && button.dataset.unit === state.du);
   }
 
   const timeText = Math.round(values.t) > TIME_MAX
@@ -889,17 +1350,15 @@ function render(source) {
     byId("card-" + key).dataset.active = open;
     const button = editorToggle(key);
     button.setAttribute("aria-expanded", open);
-    button.querySelector(".field-open").textContent = open ? "−" : "+";
+    if (key === "t") button.querySelector(".field-open").textContent = open ? "−" : "+";
   }
   if (state.editor === "t") renderWheels(timeWheels, "t", values.t, source);
   if (state.editor === "v" && state.mode === "p") renderWheels(paceWheels, "v", split, source);
 
   const rateValue = state.mode === "c" ? calRate : state.mode === "w" ? power : speed;
-  if (source !== rate) {
-    rate.value = numberText(rateValue);
-    rate.removeAttribute("aria-invalid");
-  }
-  byId("rate-unit").textContent = state.mode === "c" ? "PM Cal/h" : state.mode === "w" ? "W" : units.speedLabel;
+  const rateUnit = state.mode === "c" ? "PM Cal/h" : state.mode === "w" ? "W" : units.speedLabel;
+  const rateLabel = state.mode === "c" ? "Calorie rate" : state.mode === "w" ? "Power" : "Speed";
+  rateEditor.draw(rateValue, rateUnit, rateLabel, source);
   const rateHint = state.mode === "c" ? "Concept2 monitor rate. Enter more than 300 PM Cal/h."
     : state.mode === "w" ? "Average mechanical power in watts."
     : state.mode === "p" && Math.round(split) > PACE_MAX
@@ -907,34 +1366,23 @@ function render(source) {
       : expectedRate(sport, units);
   setHint("rate-hint", rateHint);
 
-  const speedText = speed == null ? "—" : resultText(speed) + " " + units.speedLabel;
-  const paceText = split == null ? "—" : splitText(split) + " / " + units.paceLabel;
-  const calText = calRate == null ? "—" : resultText(calRate) + " PM Cal/h";
-  const powerText = power == null ? "—" : resultText(power) + " W";
-  const rateText = {p: paceText, s: speedText, c: calText, w: powerText};
-  byId("value-d").textContent = values.d == null ? "—"
-    : (isCalories ? resultText(values.d) : numberText(values.d / distScale)) + " " + totalUnit;
+  const derivedDistance = sport.erg && (state.totalMode === "c" || state.target === "d");
+  byId("distance-amount").textContent = shownDistance == null ? "—"
+    : derivedDistance ? resultText(shownDistance) : numberText(shownDistance);
+  setHint("unit-d", shownDistance == null ? "" : distUnit);
+  byId("value-cal").textContent = resultText(calories);
   byId("value-t").textContent = values.t == null ? "—" : splitText(values.t, true);
-  byId("value-v").textContent = rateText[state.mode];
-  const showErgRates = sport.erg && (isCalories || state.mode === "c" || state.mode === "w");
-  const equivalents = showErgRates ? ["p", "c", "w"] : ["p", "s"];
-  setHint("value-v-extra", speed == null ? "" : equivalents.filter(mode => mode !== state.mode).map(mode => rateText[mode]).join(" · "));
+  byId("value-p").textContent = split == null ? "—" : splitText(split);
+  byId("value-s").textContent = resultText(speed);
+  byId("value-c").textContent = resultText(calRate);
+  byId("value-w").textContent = resultText(power);
+  setHint("unit-p", split == null ? "" : "/ " + units.paceLabel);
+  setHint("unit-s", speed == null ? "" : units.speedLabel);
 
-  const entries = [];
-  if (sport.erg) {
-    if (state.vu === "i") entries.push(["Concept2 split", values.v == null ? "—" : splitText(50000 / values.v) + " / 500 m"]);
-    const otherTotal = positive(values.v) && nonnegative(values.t)
-      ? values.t * totalPerSecond(values.v, isCalories ? "d" : "c") / 100 : null;
-    entries.push(isCalories
-      ? ["Distance at this rate", nonnegative(otherTotal) ? resultText(otherTotal / distScale) + " " + distUnit : "—"]
-      : ["Total PM Calories", nonnegative(otherTotal) ? resultText(otherTotal) + " PM Cal" : "—"]);
-    if (!showErgRates) entries.push(["Power", powerText], ["Calories per hour", calText]);
-    if (showErgRates && state.mode !== "s") entries.push(["Speed", speedText]);
-  }
-  byId("equivalents").hidden = !entries.length;
-  byId("equivalents").innerHTML = entries.map(([name, value]) =>
-    "<div><dt>" + name + "</dt><dd>" + value + "</dd></div>").join("");
+  byId("equivalents").hidden = !sport.erg || state.vu !== "i";
+  byId("metric-split").textContent = values.v == null ? "—" : splitText(50000 / values.v) + " / 500 m";
 
+  const pinGoal = editorTotal != null ? totalLabel : goalLabel;
   for (const key of dimensions) {
     const result = state.target === key;
     const pinned = state.pinned === key;
@@ -948,26 +1396,34 @@ function render(source) {
     const toggle = editorToggle(key);
     if (pinned) toggle.setAttribute("aria-describedby", status.id);
     else toggle.removeAttribute("aria-describedby");
-    const name = (key === "d" ? totalLabel : captions[key]).toLowerCase();
+    const name = (key === "d" ? pinGoal : labels[key]).toLowerCase();
     pin.title = "Pin " + name;
     pin.setAttribute("aria-label", pin.title);
     const role = result ? "Calculated" : !pinned && state.inputs[key] != null ? "Input" : "";
-    const kind = key === "d" && sport.erg ? totalLabel : "";
-    setHint("role-" + key, [kind, role].filter(Boolean).join(" · "));
+    const pinnedGoal = key === "d" && sport.erg && pinned;
+    setHint("role-" + key, pinnedGoal ? goalLabel : role);
+    if (key === "v" || key === "d") {
+      const group = byId(key === "v" ? "rate-mode" : "total-mode");
+      if (pinnedGoal) group.setAttribute("aria-describedby", "role-d " + status.id);
+      else if (pinned || role) group.setAttribute("aria-describedby", pinned ? status.id : "role-" + key);
+      else group.removeAttribute("aria-describedby");
+    }
     document.querySelector('[data-clear="' + key + '"]').disabled = values[key] == null;
   }
   const guide = byId("guide");
   const missing = dimensions.filter(key => key !== state.target && values[key] == null);
-  const names = keys => keys.map(item => (item === "d" ? totalLabel : captions[item]).toLowerCase()).join(" and ");
+  const names = keys => keys.map(item => (item === "d" ? totalLabel : labels[item]).toLowerCase()).join(" and ");
   byId("recalculate").hidden = !state.cleared;
   const nextResult = state.editor === state.pinned ? state.target
     : state.editor && state.pinned && otherDimension(state.editor, state.pinned);
   const message = !state.pinned ? "Enter any two values."
+    : state.editTotal && editorTotal == null && values.d != null
+      ? "Entering " + totalLabel.toLowerCase() + " will replace your " + goalLabel.toLowerCase() + " goal."
     : !state.target ? "Enter a second value."
     : state.cleared ? "Result cleared."
     : missing.length ? "Set " + names(missing) + " to calculate " + names([state.target]) + "."
-    : state.target === "v" && (!values.d || !values.t) ? totalLabel + " and time must both be greater than zero to calculate " + names(["v"]) + "."
-    : isCalories && state.target === "v" && 360000 * values.d / values.t <= ERG_BASE_CALORIES
+    : state.target === "v" && (!values.d || !values.t) ? goalLabel + " and time must both be greater than zero to calculate " + names(["v"]) + "."
+    : state.totalMode === "c" && state.target === "v" && 360000 * values.d / values.t <= ERG_BASE_CALORIES
       ? "A moving split requires more than 300 PM Cal/h. Increase Calories or shorten the time."
     : values[state.target] == null ? "The result exceeds the numeric range."
     : nextResult ? "Changing " + names([state.editor]) + " updates " + names([nextResult]) + "." : "";
@@ -976,8 +1432,19 @@ function render(source) {
 }
 
 let state = readUrl();
+const totalButtons = $all("[data-total]");
+const rateButtons = $all("[data-mode]");
+const totalEditor = buildNumberEditor("total", "d");
+const rateEditor = buildNumberEditor("rate", "v");
 const timeWheels = buildWheels("time-wheels", "t", timeParts);
 const paceWheels = buildWheels("pace-wheels", "v", paceParts);
+
+function releasePaceEntry() {
+  const input = paceWheels[0].input;
+  if (!input.hidden && input.classList.contains("quick-entry")) input.blur();
+}
+byId("pace-wheels").addEventListener("pointerdown", releasePaceEntry, {passive: true});
+byId("pace-wheels").addEventListener("wheel", releasePaceEntry, {passive: true});
 
 for (const [key, sport] of Object.entries(sports)) {
   const button = document.createElement("button");
@@ -986,7 +1453,10 @@ for (const [key, sport] of Object.entries(sports)) {
   button.textContent = sport.label;
   button.addEventListener("click", () => {
     if (key === state.sport) return;
-    if (!sport.erg) changeTotalMode("d");
+    if (!sport.erg) {
+      changeTotalMode("d");
+      state.editTotal = null;
+    }
     state.sport = key;
     state.mode = sport.mode;
     buildPresets();
@@ -995,8 +1465,16 @@ for (const [key, sport] of Object.entries(sports)) {
   byId("sports").append(button);
 }
 
+// Tapping a button doesn't always move focus on Safari. Finish the old
+// number before a button can change its mode, units or underlying value.
+document.addEventListener("click", event => {
+  if (event.target.closest("button") && document.activeElement?.matches(".number-entry input, .drum-entry")) {
+    document.activeElement.blur();
+  }
+}, true);
+
 for (const button of $all("[data-edit]")) {
-  button.addEventListener("click", event => setEditor(button.dataset.edit, event.detail === 0));
+  button.addEventListener("click", event => setEditor(button.dataset.edit, event));
 }
 for (const button of $all(".done")) button.addEventListener("click", () => setEditor(null));
 byId("calculator").addEventListener("keydown", event => {
@@ -1012,49 +1490,18 @@ byId("recalculate").addEventListener("click", () => {
   render();
 });
 for (const button of $all("[data-clear]")) button.addEventListener("click", () => clearDimension(button.dataset.clear));
-for (const button of $all("[data-total]")) button.addEventListener("click", () => {
-  changeTotalMode(button.dataset.total);
-  render();
-});
+for (const button of totalButtons) button.addEventListener("click", event => setEditor("d", event, button.dataset.total));
 for (const [id, key] of [["dist-system", "du"], ["rate-system", "vu"]]) {
-  for (const button of $all("button", byId(id))) button.addEventListener("click", () => {
+  for (const button of $all("button", byId(id))) button.addEventListener("click", event => {
     state[key] = button.dataset.unit;
     render();
+    // A unit choice on an empty field is often the first step in typing.
+    const values = calculated();
+    const value = state.editor === "d" ? totalFor(totalEntryMode(), values) : values.v;
+    if (value == null && autoTypeOnOpen(event)) activeNumberEditor()?.openEntry();
   });
 }
-for (const button of $all("[data-mode]")) button.addEventListener("click", () => {
-  state.mode = button.dataset.mode;
-  render();
-});
-
-const totalInput = byId("total");
-const rateInput = byId("rate");
-totalInput.addEventListener("input", () => {
-  const typed = parseDecimal(totalInput.value);
-  const scale = state.totalMode === "c" ? 1 : distanceUnit()[0];
-  const value = nonnegative(typed) && nonnegative(typed * scale) ? typed * scale : null;
-  totalInput.setAttribute("aria-invalid", Boolean(totalInput.value.trim() && value == null));
-  updateInput("d", value, totalInput);
-});
-rateInput.addEventListener("input", () => {
-  const typed = parseDecimal(rateInput.value);
-  let speed = null;
-  if (positive(typed)) {
-    if (state.mode === "c") speed = speedFromCalories(typed);
-    if (state.mode === "w") speed = speedFromWatts(typed);
-    if (state.mode === "s") speed = typed * rateUnits().speedMeters / 3600;
-  }
-  const value = positive(speed) ? speed : null;
-  rateInput.setAttribute("aria-invalid", Boolean(rateInput.value.trim() && value == null));
-  updateInput("v", value, rateInput);
-});
-for (const input of [totalInput, rateInput]) {
-  input.addEventListener("blur", () => {
-    normalizePin(state);
-    render();
-  });
-  input.addEventListener("keydown", event => { if (event.key === "Enter") input.blur(); });
-}
+for (const button of rateButtons) button.addEventListener("click", event => setEditor("v", event, button.dataset.mode));
 
 let noticeTimer;
 function notify(message) {
