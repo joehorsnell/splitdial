@@ -63,6 +63,7 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
   background: transparent; font-size: .875rem; font-weight: 700; color: var(--muted); padding: 2px 7px;
 }
 .sports button:hover, .segmented button:hover { background: #e9eff5; }
+.sports button[data-sport="row"] { padding-inline: 2px; }
 .sports button[aria-pressed=true] { background: var(--brand); color: #fff; }
 .guide-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 8px 2px 0; }
 .recalculate { padding: 4px 6px; border: 0; border-radius: 6px; color: var(--teal-dark); background: var(--mint); font-size: .875rem; font-weight: 700; }
@@ -327,14 +328,18 @@ input::placeholder { color: #728296; opacity: 1; }
 .bottom { color: var(--muted); padding: 10px 1px 0; font-size: .875rem; }
 details { max-width: 720px; }
 summary { cursor: pointer; font-weight: 700; }
+details h2 { margin: 16px 0 0; color: var(--ink); font-size: 1rem; }
+details a { color: var(--teal-dark); text-underline-offset: 2px; }
 details p { line-height: 1.5; margin: 8px 0 0; }
 #notice { position: fixed; z-index: 2; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom)); max-width: calc(100% - 22px); padding: 10px 14px; border-radius: 9px; background: var(--brand); color: white; box-shadow: 0 4px 16px #14263a40; margin: 0; font-size: .875rem; }
 @media (max-width: 720px) {
   .wrap { width: calc(100% - 26px); }
   .calculator[data-editing=true] { grid-template-columns: minmax(0,1fr); }
 }
-@media (max-width: 510px) {
+@media (max-width: 610px) {
   .sports { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 510px) {
   .topbar { min-height: 51px; gap: 4px; }
   .top-actions { gap: 2px; }
   .top-actions .action { min-height: 44px; padding-inline: 8px; }
@@ -583,21 +588,30 @@ details p { line-height: 1.5; margin: 8px 0 0; }
   </section>
   <footer class="bottom">
     <details id="help">
-      <summary>Controls and examples</summary>
-      <p>Undo restores the last change, including Reset all. A swipe or one visit to a text field counts as one edit. Use Ctrl+Z or ⌘Z to undo and add Shift to redo. SplitDial remembers up to 50 changes while this page is open. Shared links include only the current calculation.</p>
+      <summary id="controls">Help</summary>
+      <h2>Getting started</h2>
       <p>Tap Distance in the Total row and choose 5K. Enter 20 in Time’s minutes drum to see your pace. Pin Rate, then edit Time to see how far you can go at that pace.</p>
+      <p>The first value you enter is pinned. Editing either other row updates the third. Tap Pin to hold a different value, including a calculated one. If you edit the pinned row, it stays pinned at the new value.</p>
+      <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. Concept2 ergs also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
+      <p>Undo restores the last change, including Reset all. A swipe or one visit to a text field counts as one edit. Use Ctrl+Z or ⌘Z to undo and add Shift to redo. SplitDial remembers up to 50 changes while this page is open. Shared links include only the current calculation.</p>
+      <h2>Splits and race predictions</h2>
       <p>Open Splits after a calculation to see the time for each interval at an even pace. Tap a distance or set a custom interval. Cumulative shows elapsed time from the start, including any shorter final split.</p>
       <p>Choose Race distances in Splits to see finish times if you maintained the same pace throughout each race. You can also enter just a speed or pace and open Race distances directly.</p>
       <p>For Running, enter a recent race from one mile through marathon distance. Choose Splits, Race distances, then Predicted performance. Riegel uses a fatigue exponent of 1.06. Daniels–Gilbert finds equivalent times at the same estimated running fitness (VDOT). Both use the full race result and round predictions to seconds.</p>
       <p>Tap a predicted time to load that distance and time in the calculator and see its splits. The same row stays pinned. Back to predictions restores your original race.</p>
-      <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. RowErg and SkiErg also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
-      <p>On RowErg or SkiErg, tap Distance or Calories in Total. Enter a goal and a pace to calculate time, or a goal and a time to calculate rate. The other total appears when the rate is known. If Total is pinned, the label under Total shows which goal stays fixed. Entering a new goal replaces the previous one.</p>
+      <h2>Concept2 ergs</h2>
+      <p><strong>Why does the BikeErg show twice the distance?</strong> The PM5 uses 500 m splits on the RowErg and SkiErg and 1,000 m splits on the BikeErg. Hold a 2:00 split for eight minutes and you’ll cover 2,000 m rowing or skiing, or 4,000 m cycling.</p>
+      <p>All three show about 203 W and 996 Cal/h at that split. The same power can feel different on each machine, and your actual calorie burn may vary. Read Concept2’s <a href="https://www.concept2.com/blog/three-bodies-one-brain-the-unifying-power-of-the-pm5" target="_blank" rel="noopener noreferrer">Three Bodies, One Brain</a>.</p>
+      <p>Choose Row/SkiErg for either rowing or skiing. Choose BikeErg for the Concept2 bike and Cycling for other bikes.</p>
+      <p>When you switch ergs, SplitDial keeps your Total and Time if those are your inputs. If Rate is an input, it keeps the monitor split, watts and Cal/h together. Select Speed before switching to keep km/h or mph instead.</p>
+      <p>On any Concept2 erg, tap Distance or Calories in Total. Enter a goal and a pace to calculate time, or a goal and a time to calculate rate. The other total appears when the rate is known. If Total is pinned, the label under Total shows which goal stays fixed. Entering a new goal replaces the previous one.</p>
       <p>Erg calories are estimates using the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
-      <p>The first value you enter is pinned. Editing either other row updates the third. Tap Pin to hold a different value, including a calculated one. If you edit the pinned row, it stays pinned at the new value.</p>
+      <h2>Entering values</h2>
       <p>On a phone or tablet, tap Distance to see the drum and presets. Tap the centre of any drum to open the keyboard. On desktop, click Distance, Calories, Speed, Cal/h or Watts to type straight away. Clicking Pace selects the minutes.</p>
       <p>Swipe a drum on your phone, or drag, scroll or use the up and down keys on desktop. Step sets how much each notch adds or subtracts. It keeps any extra decimal places you enter.</p>
       <p>For distance, you can also type or paste 5k, 400m, 13.1mi or HM for a half marathon. A decimal point or comma works in any number field.</p>
       <p>In Time and Pace, the 0 beside each unit resets that digit. Steps carry and borrow across digits. Minutes, seconds and hundredths wrap backward when there is nothing to borrow.</p>
+      <h2>Home Screen and offline use</h2>
       <p>On iPhone, open this page in Safari, then choose Share, Add to Home Screen, and Open as Web App. Once loaded over HTTPS, the calculator is cached for offline use.</p>
     </details>
   </footer>
@@ -651,7 +665,11 @@ const ergPresets = [
   metric("500 m", 500), oneKilometre, metric("2,000 m", 2000),
   metric("5,000 m", 5000), metric("10,000 m", 10000), tenMiles
 ];
-const sports = {
+const bikeErgPresets = [
+  metric("200 m", 200), metric("500 m", 500), oneKilometre, metric("4,000 m", 4000),
+  metric("10 km", 10000), tenMiles, metric("20 km", 20000), metric("40 km", 40000), metric("100 km", 100000)
+];
+const sportChoices = {
   run: {label: "Running", mode: "p", presets: runPresets, pace: [2, 12], time: [2, 360]},
   walk: {label: "Walking", mode: "p", presets: runPresets, pace: [5, 30], time: [5, 480]},
   bike: {label: "Cycling", mode: "s", presets: [
@@ -662,9 +680,13 @@ const sports = {
     metric("50 m", 50), metric("100 m", 100), metric("400 m", 400),
     oneKilometre, metric("1,500 m", 1500), imperial("100 yd", 100 * YD), imperial("1,650 yd", 1650 * YD), tenMiles
   ], pace: [0.5, 5], time: [0.5, 120]},
-  row: {label: "RowErg", short: true, erg: true, mode: "p", presets: ergPresets, pace: [1, 4], time: [1, 120]},
-  ski: {label: "SkiErg", short: true, erg: true, mode: "p", presets: ergPresets, pace: [1, 4], time: [1, 120]}
+  row: {label: "Row/SkiErg", short: true, erg: true, splitMeters: 500, mode: "p", presets: ergPresets,
+    pace: [1, 4], time: [1, 120], races: [500, 1000, 2000, 5000, 6000, 10000]},
+  bikeerg: {label: "BikeErg", erg: true, splitMeters: 1000, mode: "p", presets: bikeErgPresets,
+    pace: [1, 4], time: [1, 240], races: [200, 500, 1000, 4000, 10000, 20000, 40000, 100000]}
 };
+// Keep existing SkiErg links intact, with one shared selector and calculation.
+const sports = {...sportChoices, ski: sportChoices.row};
 
 const byId = id => document.getElementById(id);
 const $all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -801,7 +823,8 @@ function calculated(model = state) {
   const {d: total, t: time, v: speed} = model.inputs;
   const values = {...model.inputs};
   if (model.cleared) return values;
-  const rate = positive(speed) ? totalPerSecond(speed, model.totalMode) : null;
+  const sport = sports[model.sport];
+  const rate = positive(speed) ? totalPerSecond(speed, model.totalMode, sport) : null;
   let value = null;
   switch (model.target) {
     case "d": if (nonnegative(time) && positive(rate)) value = time * rate / 100; break;
@@ -809,7 +832,7 @@ function calculated(model = state) {
     case "v":
       if (positive(total) && positive(time)) {
         const required = 100 * total / time;
-        value = model.totalMode === "c" ? speedFromCalories(3600 * required) : required;
+        value = model.totalMode === "c" ? speedFromCalories(3600 * required, sport) : required;
       }
       break;
   }
@@ -897,27 +920,34 @@ function clearDimension(key, source) {
 }
 
 function distanceUnit() {
-  const {short} = sports[state.sport];
+  const {short, erg} = sports[state.sport];
   if (state.du === "i") return short ? [YD, "yd"] : [MI, "mi"];
-  return short ? [1, "m"] : [1000, "km"];
+  return short || erg ? [1, "m"] : [1000, "km"];
 }
 
 function rateUnits() {
   const sport = sports[state.sport];
   const imperial = state.vu === "i";
-  const count = sport.erg ? 500 : 100;
-  const paceMeters = sport.short ? count * (imperial ? YD : 1) : imperial ? MI : 1000;
-  const paceLabel = sport.short ? count + (imperial ? " yd" : " m") : imperial ? "mi" : "km";
-  return {paceMeters, paceLabel, speedMeters: imperial ? MI : 1000, speedLabel: imperial ? "mph" : "km/h"};
+  const count = sport.splitMeters ?? (sport.short ? 100 : 1000);
+  const paceMeters = imperial ? (sport.short ? count * YD : MI) : count;
+  const paceLabel = imperial ? (sport.short ? count + " yd" : "mi")
+    : sport.short || sport.erg ? count + " m" : "km";
+  return {paceMeters, paceLabel, metricPaceMeters: count, speedMeters: imperial ? MI : 1000, speedLabel: imperial ? "mph" : "km/h"};
 }
 
-function watts(speed) { return ERG_POWER_FACTOR * speed ** 3; }
-function speedFromWatts(power) { return Math.cbrt(power / ERG_POWER_FACTOR); }
-function caloriesPerHour(speed) { return ERG_BASE_CALORIES + watts(speed) * ERG_CAL_PER_WATT; }
-function speedFromCalories(rate) {
-  return rate > ERG_BASE_CALORIES ? speedFromWatts((rate - ERG_BASE_CALORIES) / ERG_CAL_PER_WATT) : null;
+// Speed is always actual metres/second. The PM5 power curve uses the time
+// for one machine split (500 m on Row/SkiErg, 1000 m on BikeErg).
+// https://www.concept2.com/training/pace-calculator
+function powerFactor(sport) { return ERG_POWER_FACTOR * (500 / sport.splitMeters) ** 3; }
+function watts(speed, sport = sports[state.sport]) { return powerFactor(sport) * speed ** 3; }
+function speedFromWatts(power, sport = sports[state.sport]) { return Math.cbrt(power / powerFactor(sport)); }
+function caloriesPerHour(speed, sport) { return ERG_BASE_CALORIES + watts(speed, sport) * ERG_CAL_PER_WATT; }
+function speedFromCalories(rate, sport) {
+  return rate > ERG_BASE_CALORIES ? speedFromWatts((rate - ERG_BASE_CALORIES) / ERG_CAL_PER_WATT, sport) : null;
 }
-function totalPerSecond(speed, mode) { return mode === "c" ? caloriesPerHour(speed) / 3600 : speed; }
+function totalPerSecond(speed, mode, sport) {
+  return mode === "c" ? caloriesPerHour(speed, sport) / 3600 : speed;
+}
 
 const timeParts = [
   {label: "Hours", short: "hr", step: 360000, max: 99},
@@ -944,7 +974,8 @@ function splitPresets(model) {
   const option = (size, unit) => ({id: size + unit, size, unit, meters: size * splitUnits[unit]});
   if (model.sport === "swim") return [25, 50, 100].map(n => option(n, imperial ? "yd" : "m"));
   if (model.sport === "bike") return [1, 5, 10].map(n => option(n, imperial ? "mi" : "km"));
-  if (sports[model.sport].erg) return [250, 500, 1000].map(n => option(n, "m"));
+  const split = sports[model.sport].splitMeters;
+  if (split) return [split / 2, split, split * 2].map(n => option(n, "m"));
   return [option(400, "m"), option(1, "km"), option(1, "mi")];
 }
 
@@ -976,7 +1007,7 @@ function raceDistances() {
     return events.map(n => [splitDistance(n, yards ? "yd" : "m"), yards ? n * YD : n]);
   }
   if (sport.erg) {
-    return [500, 1000, 2000, 5000, 6000, 10000].map(n => [splitDistance(n, "m"), n]);
+    return sport.races.map(n => [splitDistance(n, "m"), n]);
   }
   return sport.presets.map(([label, meters]) => [label, meters]);
 }
@@ -1509,7 +1540,7 @@ function renderWheels(wheels, key, value, source) {
 
 function distanceKind() {
   if (totalEntryMode() === "c") return "calories";
-  if (sports[state.sport].erg) return "erg";
+  if (sports[state.sport].erg && distanceUnit()[1] !== "mi") return "erg";
   return state.sport === "swim" ? "swim" : "distance";
 }
 
@@ -1798,7 +1829,7 @@ function expectedRate(sport, units) {
   if (state.mode === "s") {
     const scale = 1000 / units.speedMeters;
     const range = sport.speed || sport.pace.slice().reverse()
-      .map(pace => (sport.short ? sport.erg ? 0.5 : 0.1 : 1) * 60 / pace);
+      .map(pace => units.metricPaceMeters * 0.06 / pace);
     return "Typical " + range.map(value => Math.round(value * scale * 10) / 10).join("–") + " " + units.speedLabel + ".";
   }
   const pace = sport.pace || sport.speed.slice().reverse().map(speed => 60 / speed);
@@ -1872,7 +1903,7 @@ function render(source) {
   const calRate = sport.erg && positive(values.v) ? caloriesPerHour(values.v) : null;
   const power = sport.erg && positive(values.v) ? watts(values.v) : null;
 
-  setPressed("sports", "sport", state.sport);
+  setPressed("sports", "sport", state.sport === "ski" ? "row" : state.sport);
   byId("total-mode").dataset.single = !sport.erg;
   for (const button of totalButtons) {
     const mode = button.dataset.total;
@@ -1944,7 +1975,8 @@ function render(source) {
   setHint("unit-s", speed == null ? "" : units.speedLabel);
 
   byId("equivalents").hidden = !sport.erg || state.vu !== "i";
-  byId("metric-split").textContent = values.v == null ? "—" : splitText(50000 / values.v) + " / 500 m";
+  byId("metric-split").textContent = !sport.erg || values.v == null ? "—"
+    : splitText(100 * sport.splitMeters / values.v) + " / " + sport.splitMeters + " m";
 
   const pinGoal = editorTotal != null ? totalLabel : goalLabel;
   for (const key of dimensions) {
@@ -2114,20 +2146,27 @@ function releasePaceEntry() {
 byId("pace-wheels").addEventListener("pointerdown", releasePaceEntry, {passive: true});
 byId("pace-wheels").addEventListener("wheel", releasePaceEntry, {passive: true});
 
-for (const [key, sport] of Object.entries(sports)) {
+for (const [key, sport] of Object.entries(sportChoices)) {
   const button = document.createElement("button");
   button.type = "button";
   button.dataset.sport = key;
   button.textContent = sport.label;
   button.addEventListener("click", () => {
-    if (key === state.sport) return;
+    const previous = sports[state.sport];
+    if (sport === previous) return;
+    const switchingErgs = previous.erg && sport.erg;
+    // Keep an entered PM split, Cal/h or power constant across machines.
+    // A speed input stays in m/s. When rate is the result, recalculate it.
+    if (switchingErgs && state.inputs.v != null && state.mode !== "s") {
+      state.inputs.v *= sport.splitMeters / previous.splitMeters;
+    }
     if (!sport.erg) {
       changeTotalMode("d");
       state.editTotal = null;
     }
     state.sport = key;
     state.predict = false;
-    state.mode = sport.mode;
+    if (!switchingErgs) state.mode = sport.mode;
     state.interval = null;
     state.splitSize = "";
     state.splitPage = 1;
@@ -2277,7 +2316,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   if (navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches) {
     // Keep in sync with the offline cache release in sw.js. A newly installed
     // worker may already match the open page, particularly on first launch.
-    const pageVersion = 21;
+    const pageVersion = 23;
     const checkVersion = () => workers.controller?.postMessage({type: "splitdial-version"});
     workers.addEventListener("message", event => {
       if (event.data?.type === "splitdial-version" && event.data.version > pageVersion) {
