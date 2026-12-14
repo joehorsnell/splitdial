@@ -251,6 +251,8 @@ input::placeholder { color: #728296; opacity: 1; }
 }
 .splits-toggle[aria-expanded=true]::after { transform: rotate(225deg); margin-top: 4px; }
 #split-summary { margin-left: auto; font-size: .875rem; font-weight: 620; text-align: right; color: var(--muted); overflow-wrap: anywhere; }
+.split-views { display: flex; margin: 0 11px 10px; }
+.split-views button { flex: 1; padding-inline: 3px; }
 .split-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 0 11px 10px; }
 .split-options button {
   min-width: 0; min-height: 52px; border-radius: 9px; border: 1px solid transparent;
@@ -280,6 +282,9 @@ input::placeholder { color: #728296; opacity: 1; }
 .split-table td:last-child { font-weight: 700; }
 .split-table small { display: block; font-size: .75rem; font-weight: 540; margin-top: 1px; }
 .split-table .finish > * { color: var(--teal-dark); background: var(--mint); font-weight: 740; }
+.race-table { border-radius: 0 0 14px 14px; overflow: hidden; }
+.race-table thead th:first-child { width: 60%; }
+.race-current { display: inline-block; font-size: .75rem; font-weight: 610; margin-left: 8px; }
 .split-pages { display: flex; justify-content: center; align-items: center; gap: 3px; border-top: 1px solid var(--line); padding: 4px; }
 .split-pages span { min-width: 0; overflow-wrap: anywhere; text-align: center; padding: 0 5px; color: var(--muted); font-size: .8125rem; }
 .split-pages button { border: 0; border-radius: 8px; background: var(--field); width: 40px; height: 40px; flex: none; color: var(--teal-dark); font-size: 1.25rem; }
@@ -297,6 +302,7 @@ details p { line-height: 1.5; margin: 8px 0 0; }
   .topbar { min-height: 51px; }
   main { padding-top: 8px; }
   .field-toggle { min-height: 54px; }
+  .split-views { margin-inline: 8px; }
   .split-options { padding-inline: 8px; gap: 4px; }
   .split-table { font-size: .875rem; }
   .split-table th, .split-table td { padding: 9px 8px; }
@@ -446,33 +452,43 @@ details p { line-height: 1.5; margin: 8px 0 0; }
       <span id="split-summary"></span>
     </button>
     <div id="split-panel" hidden>
-      <div class="split-options" id="split-options" role="group" aria-label="Split distances and times at this pace">
-        <button type="button"><span></span><small></small></button>
-        <button type="button"><span></span><small></small></button>
-        <button type="button"><span></span><small></small></button>
-        <button type="button" data-interval="custom"><span>Custom</span><small id="custom-split-time" hidden></small></button>
+      <div class="segmented split-views" id="split-views" role="group" aria-label="Splits view">
+        <button type="button" data-view="times" aria-controls="split-times" aria-pressed="true">Split times</button>
+        <button type="button" data-view="races" aria-controls="race-table" aria-pressed="false">Race distances</button>
       </div>
-      <div class="split-custom" id="split-custom" hidden>
-        <label for="split-size">Every</label>
-        <input id="split-size" inputmode="decimal" autocomplete="off" placeholder="Distance" maxlength="16" aria-describedby="split-error">
-        <select id="split-unit" aria-label="Split distance unit">
-          <option value="m">m</option><option value="km">km</option><option value="mi">mi</option><option value="yd">yd</option>
-        </select>
+      <div id="split-times">
+        <div class="split-options" id="split-options" role="group" aria-label="Split distances and times at this pace">
+          <button type="button"><span></span><small></small></button>
+          <button type="button"><span></span><small></small></button>
+          <button type="button"><span></span><small></small></button>
+          <button type="button" data-interval="custom"><span>Custom</span><small id="custom-split-time" hidden></small></button>
+        </div>
+        <div class="split-custom" id="split-custom" hidden>
+          <label for="split-size">Every</label>
+          <input id="split-size" inputmode="decimal" autocomplete="off" placeholder="Distance" maxlength="16" aria-describedby="split-error">
+          <select id="split-unit" aria-label="Split distance unit">
+            <option value="m">m</option><option value="km">km</option><option value="mi">mi</option><option value="yd">yd</option>
+          </select>
+        </div>
+        <p class="hint" id="split-error" role="status" hidden></p>
+        <div class="split-scroll" id="split-scroll">
+          <table class="split-table" aria-label="Even pace splits">
+            <thead><tr><th scope="col">Distance</th><th scope="col">Split</th><th scope="col">Cumulative</th></tr></thead>
+            <tbody id="split-rows"></tbody>
+          </table>
+        </div>
+        <div class="split-pages" id="split-pages" role="group" aria-label="Split pages" hidden>
+          <button type="button" aria-label="First splits" data-page="first">«</button>
+          <button type="button" aria-label="Previous splits" data-page="back">‹</button>
+          <span id="split-range" aria-live="polite"></span>
+          <button type="button" aria-label="Next splits" data-page="next">›</button>
+          <button type="button" aria-label="Last splits" data-page="last">»</button>
+        </div>
       </div>
-      <p class="hint" id="split-error" role="status" hidden></p>
-      <div class="split-scroll" id="split-scroll">
-        <table class="split-table" aria-label="Even pace splits">
-          <thead><tr><th scope="col">Distance</th><th scope="col">Split</th><th scope="col">Cumulative</th></tr></thead>
-          <tbody id="split-rows"></tbody>
-        </table>
-      </div>
-      <div class="split-pages" id="split-pages" role="group" aria-label="Split pages" hidden>
-        <button type="button" aria-label="First splits" data-page="first">«</button>
-        <button type="button" aria-label="Previous splits" data-page="back">‹</button>
-        <span id="split-range" aria-live="polite"></span>
-        <button type="button" aria-label="Next splits" data-page="next">›</button>
-        <button type="button" aria-label="Last splits" data-page="last">»</button>
-      </div>
+      <table class="split-table race-table" id="race-table" aria-label="Race distances at the same pace" hidden>
+        <thead><tr><th scope="col">Distance</th><th scope="col">Finish time</th></tr></thead>
+        <tbody id="race-rows"></tbody>
+      </table>
     </div>
   </section>
   <footer class="bottom">
@@ -480,6 +496,7 @@ details p { line-height: 1.5; margin: 8px 0 0; }
       <summary>Controls and examples</summary>
       <p>Tap Distance in the Total row and choose 5K. Enter 20 in Time’s minutes drum to see your pace. Pin Rate, then edit Time to see how far you can go at that pace.</p>
       <p>Open Splits after a calculation to see the time for each interval at an even pace. Tap a distance or set a custom interval. Cumulative shows elapsed time from the start, including any shorter final split.</p>
+      <p>Choose Race distances in Splits to see finish times if you maintained the same pace throughout each race. You can also enter just a speed or pace and open Race distances directly.</p>
       <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. RowErg and SkiErg also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
       <p>On RowErg or SkiErg, tap Distance or Calories in Total. Enter a goal and a pace to calculate time, or a goal and a time to calculate rate. The other total appears when the rate is known. If Total is pinned, the label under Total shows which goal stays fixed. Entering a new goal replaces the previous one.</p>
       <p>Erg calories are estimates using the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
@@ -580,7 +597,7 @@ const numberSteps = {
 
 function blankState() {
   return {sport: "run", du: "m", vu: "m", mode: "p", totalMode: "d", editTotal: null, target: null, pinned: null, editor: null, cleared: false,
-    splits: false, interval: null, splitSize: "", splitUnit: "m", splitPage: 1,
+    splits: false, splitView: "times", interval: null, splitSize: "", splitUnit: "m", splitPage: 1,
     steps: {}, inputs: {d: null, t: null, v: null}};
 }
 
@@ -595,6 +612,7 @@ function readUrl() {
   }
   for (const name of ["du", "vu"]) if (query.get(name) === "i") model[name] = "i";
   model.splits = query.get("splits") === "1";
+  if (query.get("view") === "races") model.splitView = "races";
   model.interval = query.get("interval");
   if (model.interval === "custom") {
     const unit = query.get("unit");
@@ -650,6 +668,7 @@ function syncUrl() {
   if (state.editor) query.set("edit", state.editor);
   if (state.editTotal) query.set("editTotal", state.editTotal);
   if (state.splits) query.set("splits", "1");
+  if (state.splitView === "races") query.set("view", "races");
   if (state.interval) query.set("interval", state.interval);
   if (state.interval === "custom") {
     if (state.splitSize) query.set("every", state.splitSize);
@@ -854,14 +873,76 @@ const splitScroll = byId("split-scroll");
 const splitRows = byId("split-rows");
 let splitRenderKey = "";
 
+function raceDistances() {
+  const sport = sports[state.sport];
+  if (state.sport === "swim") {
+    const yards = state.du === "i";
+    const events = yards ? [50, 100, 200, 500, 1000, 1650] : [50, 100, 200, 400, 800, 1500];
+    return events.map(n => [splitDistance(n, yards ? "yd" : "m"), yards ? n * YD : n]);
+  }
+  if (sport.erg) {
+    return [500, 1000, 2000, 5000, 6000, 10000].map(n => [splitDistance(n, "m"), n]);
+  }
+  return sport.presets.map(([label, meters]) => [label, meters]);
+}
+
+function renderRaceDistances(distance, time, speed) {
+  const events = raceDistances();
+  // Keep the user's own distance in the list, even for a non-standard workout.
+  const matches = meters => positive(distance) && Math.abs(meters - distance) <= 8 * Number.EPSILON * meters;
+  if (positive(distance) && !events.some(([, meters]) => matches(meters))) {
+    const [scale, unit] = distanceUnit();
+    events.push([splitDistance(distance / scale, unit), distance]);
+    events.sort((a, b) => a[1] - b[1]);
+  }
+  const rows = document.createDocumentFragment();
+  for (const [label, meters] of events) {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = label;
+    const current = matches(meters);
+    if (current) {
+      row.className = "finish";
+      const marker = document.createElement("span");
+      marker.className = "race-current";
+      marker.textContent = "Current";
+      name.append(marker);
+    }
+    const finish = document.createElement("td");
+    // Use the full rate in metres per second, never the rounded pace label.
+    finish.textContent = splitText(current ? time : 100 * meters / speed, true);
+    row.append(name, finish);
+    rows.append(row);
+  }
+  byId("race-rows").replaceChildren(rows);
+}
+
 function renderSplits(distance, time, speed) {
-  const valid = positive(distance) && positive(time) && positive(speed);
+  const rateOnly = positive(speed) && distance == null && time == null && !state.cleared;
+  const valid = rateOnly || (positive(distance) && positive(time) && positive(speed));
   byId("splits").hidden = !valid;
   byId("split-toggle").setAttribute("aria-expanded", valid && state.splits);
   byId("split-panel").hidden = !valid || !state.splits;
   if (!valid) {
     splitRows.replaceChildren();
+    byId("race-rows").replaceChildren();
     splitRenderKey = "";
+    return;
+  }
+  const races = rateOnly || state.splitView === "races";
+  byId("split-title").textContent = rateOnly ? "Race distances" : "Splits";
+  byId("split-views").hidden = rateOnly;
+  setPressed("split-views", "view", races ? "races" : "times");
+  byId("split-times").hidden = races;
+  byId("race-table").hidden = !races;
+  if (races) {
+    const units = rateUnits();
+    const pace = state.mode === "s" ? resultText(speed * 3600 / units.speedMeters) + " " + units.speedLabel
+      : splitText(100 * units.paceMeters / speed) + " / " + units.paceLabel;
+    const prefix = rateOnly ? "" : state.mode === "s" ? "Same speed · " : "Same pace · ";
+    byId("split-summary").textContent = !state.splits && !rateOnly ? "Race distances" : prefix + pace;
+    if (state.splits) renderRaceDistances(distance, time, speed);
     return;
   }
   const options = splitPresets(state);
@@ -1714,10 +1795,15 @@ document.addEventListener("click", event => {
 
 byId("split-toggle").addEventListener("click", () => {
   state.splits = !state.splits;
+  if (state.splits && byId("split-views").hidden) state.splitView = "races";
   if (state.splits && window.matchMedia?.("(max-width: 720px)").matches) {
     state.editor = null;
     state.editTotal = null;
   }
+  render();
+});
+for (const button of $all("#split-views button")) button.addEventListener("click", () => {
+  state.splitView = button.dataset.view;
   render();
 });
 for (const button of splitButtons) button.addEventListener("click", event => {
