@@ -1,7 +1,8 @@
 "use strict";
 
 const prefix = "splitdial-" + self.registration.scope + "-";
-const cacheName = prefix + "v18";
+const version = 21;
+const cacheName = prefix + "v" + version;
 const shell = new URL("./", self.registration.scope).href;
 const assets = ["./index.html", "./site.webmanifest", "./icon-192.png", "./icon-512.png"];
 
@@ -17,6 +18,12 @@ self.addEventListener("activate", event => {
   )).then(() => self.clients.claim()));
 });
 
+self.addEventListener("message", event => {
+  if (event.data?.type === "splitdial-version") {
+    event.source?.postMessage({type: "splitdial-version", version});
+  }
+});
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -27,7 +34,9 @@ self.addEventListener("fetch", event => {
       const cache = await caches.open(cacheName);
       const page = new URL("index.html", shell);
       try {
-        const response = await fetch(request);
+        // Revalidate even within the host's HTTP cache lifetime. The offline
+        // copy remains available if the network is unreachable.
+        const response = await fetch(request, {cache: "no-cache"});
         if (response.ok && !response.redirected && response.headers.get("Content-Type")?.includes("text/html")) {
           await cache.put(page, response.clone()).catch(() => {});
         }

@@ -48,6 +48,14 @@ button:focus-visible, input:focus-visible, summary:focus-visible, [role=spinbutt
 .action:hover { background: var(--field); }
 .action.primary { border-color: var(--brand); color: #fff; background: var(--brand); }
 .action.primary:hover { background: #21574a; }
+#undo { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--teal-dark); min-width: 44px; }
+#undo:disabled { color: var(--muted); background: transparent; }
+#undo svg { flex: none; }
+.app-update {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 6px 5px 12px; margin-bottom: 8px; border-radius: 12px;
+  background: var(--mint); color: var(--teal-dark); font-size: .875rem; font-weight: 650;
+}
 main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
 .sports { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbfd; padding: 4px; }
 .sports button, .segmented button {
@@ -285,6 +293,34 @@ input::placeholder { color: #728296; opacity: 1; }
 .race-table { border-radius: 0 0 14px 14px; overflow: hidden; }
 .race-table thead th:first-child { width: 60%; }
 .race-current { display: inline-block; font-size: .75rem; font-weight: 610; margin-left: 8px; }
+.race-tools, .return-race {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  margin: -4px 11px 6px; gap: 4px 8px;
+}
+.race-modes { display: flex; gap: 15px; }
+.race-modes button {
+  min-height: 40px; padding: 3px 1px; border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--muted); font-weight: 680; font-size: .875rem;
+}
+.race-modes button[aria-pressed=true] { color: var(--teal-dark); border-color: var(--teal); }
+.race-modes button:hover { color: var(--teal-dark); }
+#prediction-units { margin-left: auto; }
+#prediction-units button { min-width: 42px; padding-inline: 5px; }
+.prediction-info { margin: 0; padding: 2px 12px 10px; font-size: .875rem; line-height: 1.4; color: var(--muted); }
+.prediction-note { border-top: 1px solid var(--line); padding: 10px 12px; margin: 0; }
+.prediction-table thead th:first-child { width: 31%; }
+.prediction-table td { padding: 3px 6px; font-weight: 740; }
+.prediction-table td small { color: var(--muted); font-size: .8125rem; }
+.prediction-table .finish td { padding-inline: 14px; }
+.prediction-table .finish small { color: inherit; }
+.prediction-table .race-current { display: block; margin: 2px 0 0; }
+.prediction-time {
+  width: 100%; padding: 4px 8px; text-align: right; border: 1px solid transparent; border-radius: 8px;
+  font-size: 1rem; font-weight: 740; min-height: 48px; color: var(--teal-dark); background: var(--field);
+}
+.prediction-time:hover, .prediction-time:active { background: var(--mint); border-color: var(--teal); }
+.return-race { font-size: .875rem; color: var(--muted); font-weight: 620; }
+.return-race button { min-height: 40px; padding: 5px 9px; }
 .split-pages { display: flex; justify-content: center; align-items: center; gap: 3px; border-top: 1px solid var(--line); padding: 4px; }
 .split-pages span { min-width: 0; overflow-wrap: anywhere; text-align: center; padding: 0 5px; color: var(--muted); font-size: .8125rem; }
 .split-pages button { border: 0; border-radius: 8px; background: var(--field); width: 40px; height: 40px; flex: none; color: var(--teal-dark); font-size: 1.25rem; }
@@ -299,16 +335,36 @@ details p { line-height: 1.5; margin: 8px 0 0; }
 }
 @media (max-width: 510px) {
   .sports { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .topbar { min-height: 51px; }
+  .topbar { min-height: 51px; gap: 4px; }
+  .top-actions { gap: 2px; }
+  .top-actions .action { min-height: 44px; padding-inline: 8px; }
+  #undo span { display: none; }
   main { padding-top: 8px; }
   .field-toggle { min-height: 54px; }
   .split-views { margin-inline: 8px; }
   .split-options { padding-inline: 8px; gap: 4px; }
   .split-table { font-size: .875rem; }
   .split-table th, .split-table td { padding: 9px 8px; }
+  .race-tools, .return-race { margin-inline: 8px; }
+  .race-modes { gap: 10px; }
+  .prediction-table td { padding: 3px; }
+  .prediction-table .finish td { padding-inline: 8px; }
+  .prediction-time { padding-inline: 4px; font-size: .9375rem; }
+  .prediction-table td small { font-size: .75rem; }
+  .prediction-table thead th { padding-inline: 4px; }
+}
+@media (max-width: 405px) {
+  .race-tools { column-gap: 4px; }
+  .race-modes { gap: 8px; }
+  .race-modes button { font-size: .8125rem; }
+  #prediction-units button { min-width: 38px; padding-inline: 2px; font-size: .8125rem; }
+  .prediction-table thead th { font-size: .75rem; }
 }
 @media (max-width: 365px) {
   .wrap { width: calc(100% - 18px); }
+  .brand { font-size: 1.15rem; }
+  .brand .logo { display: none; }
+  .top-actions .action { padding-inline: 6px; }
   .action { padding-inline: 7px; }
   .field-toggle { gap: 6px; padding-left: 7px; }
   .field-icon { display: none; }
@@ -326,12 +382,22 @@ details p { line-height: 1.5; margin: 8px 0 0; }
   <div class="wrap topbar">
     <h1 class="brand"><span class="logo" aria-hidden="true"></span><span>Split<b>Dial</b></span></h1>
     <div class="top-actions">
+      <button id="undo" class="action" type="button" aria-label="Undo" title="Undo" aria-keyshortcuts="Control+z Meta+z" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12h-2" transform="translate(0 -1)"/>
+        </svg>
+        <span>Undo</span>
+      </button>
       <button id="reset" class="action" type="button">Reset all</button>
       <button id="share" class="action primary" type="button">Copy link</button>
     </div>
   </div>
 </header>
 <main class="wrap">
+  <div class="app-update" id="app-update" role="status" hidden>
+    <span>SplitDial update available</span>
+    <button type="button" class="action primary" id="refresh-app">Refresh</button>
+  </div>
   <div class="sports" id="sports" role="group" aria-label="Sport"></div>
   <div class="calculator" id="calculator">
     <div class="fields" role="group" aria-label="Calculator values">
@@ -454,9 +520,13 @@ details p { line-height: 1.5; margin: 8px 0 0; }
     <div id="split-panel" hidden>
       <div class="segmented split-views" id="split-views" role="group" aria-label="Splits view">
         <button type="button" data-view="times" aria-controls="split-times" aria-pressed="true">Split times</button>
-        <button type="button" data-view="races" aria-controls="race-table" aria-pressed="false">Race distances</button>
+        <button type="button" data-view="races" aria-controls="race-panel" aria-pressed="false">Race distances</button>
       </div>
       <div id="split-times">
+        <div class="return-race" id="return-race" hidden>
+          <span id="prediction-source"></span>
+          <button type="button" class="recalculate" id="back-predictions">Back to predictions</button>
+        </div>
         <div class="split-options" id="split-options" role="group" aria-label="Split distances and times at this pace">
           <button type="button"><span></span><small></small></button>
           <button type="button"><span></span><small></small></button>
@@ -485,18 +555,41 @@ details p { line-height: 1.5; margin: 8px 0 0; }
           <button type="button" aria-label="Last splits" data-page="last">»</button>
         </div>
       </div>
-      <table class="split-table race-table" id="race-table" aria-label="Race distances at the same pace" hidden>
-        <thead><tr><th scope="col">Distance</th><th scope="col">Finish time</th></tr></thead>
-        <tbody id="race-rows"></tbody>
-      </table>
+      <div id="race-panel" hidden>
+        <div class="race-tools" id="race-tools" hidden>
+          <div class="race-modes" id="race-modes" role="group" aria-label="Race calculation">
+            <button type="button" data-race="same" aria-controls="race-table" aria-pressed="true">Same pace</button>
+            <button type="button" data-race="predict" aria-controls="predictions" aria-pressed="false">Predicted performance</button>
+          </div>
+          <div class="segmented" id="prediction-units" role="group" aria-label="Pace units" hidden>
+            <button type="button" data-unit="m" aria-label="Per kilometre">/km</button>
+            <button type="button" data-unit="i" aria-label="Per mile">/mi</button>
+          </div>
+        </div>
+        <table class="split-table race-table" id="race-table" aria-label="Race distances at the same pace" hidden>
+          <thead><tr><th scope="col">Distance</th><th scope="col">Finish time</th></tr></thead>
+          <tbody id="race-rows"></tbody>
+        </table>
+        <div id="predictions" hidden>
+          <p class="prediction-info" id="prediction-info" role="status"></p>
+          <table class="split-table prediction-table" id="prediction-table" aria-label="Predicted finish times and average paces" hidden>
+            <thead><tr><th scope="col">Distance</th><th scope="col">Riegel</th><th scope="col">Daniels–<wbr>Gilbert</th></tr></thead>
+            <tbody id="prediction-rows"></tbody>
+          </table>
+          <p class="hint prediction-note" id="prediction-note">Estimates assume a recent all-out race in similar conditions. Longer races, especially marathons, depend on endurance training.</p>
+        </div>
+      </div>
     </div>
   </section>
   <footer class="bottom">
     <details id="help">
       <summary>Controls and examples</summary>
+      <p>Undo restores the last change, including Reset all. A swipe or one visit to a text field counts as one edit. Use Ctrl+Z or ⌘Z to undo and add Shift to redo. SplitDial remembers up to 50 changes while this page is open. Shared links include only the current calculation.</p>
       <p>Tap Distance in the Total row and choose 5K. Enter 20 in Time’s minutes drum to see your pace. Pin Rate, then edit Time to see how far you can go at that pace.</p>
       <p>Open Splits after a calculation to see the time for each interval at an even pace. Tap a distance or set a custom interval. Cumulative shows elapsed time from the start, including any shorter final split.</p>
       <p>Choose Race distances in Splits to see finish times if you maintained the same pace throughout each race. You can also enter just a speed or pace and open Race distances directly.</p>
+      <p>For Running, enter a recent race from one mile through marathon distance. Choose Splits, Race distances, then Predicted performance. Riegel uses a fatigue exponent of 1.06. Daniels–Gilbert finds equivalent times at the same estimated running fitness (VDOT). Both use the full race result and round predictions to seconds.</p>
+      <p>Tap a predicted time to load that distance and time in the calculator and see its splits. The same row stays pinned. Back to predictions restores your original race.</p>
       <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. RowErg and SkiErg also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
       <p>On RowErg or SkiErg, tap Distance or Calories in Total. Enter a goal and a pace to calculate time, or a goal and a time to calculate rate. The other total appears when the rate is known. If Total is pinned, the label under Total shows which goal stays fixed. Entering a new goal replaces the previous one.</p>
       <p>Erg calories are estimates using the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
@@ -597,7 +690,7 @@ const numberSteps = {
 
 function blankState() {
   return {sport: "run", du: "m", vu: "m", mode: "p", totalMode: "d", editTotal: null, target: null, pinned: null, editor: null, cleared: false,
-    splits: false, splitView: "times", interval: null, splitSize: "", splitUnit: "m", splitPage: 1,
+    splits: false, splitView: "times", predict: false, interval: null, splitSize: "", splitUnit: "m", splitPage: 1,
     steps: {}, inputs: {d: null, t: null, v: null}};
 }
 
@@ -613,6 +706,7 @@ function readUrl() {
   for (const name of ["du", "vu"]) if (query.get(name) === "i") model[name] = "i";
   model.splits = query.get("splits") === "1";
   if (query.get("view") === "races") model.splitView = "races";
+  model.predict = model.sport === "run" && query.get("predict") === "1";
   model.interval = query.get("interval");
   if (model.interval === "custom") {
     const unit = query.get("unit");
@@ -669,6 +763,7 @@ function syncUrl() {
   if (state.editTotal) query.set("editTotal", state.editTotal);
   if (state.splits) query.set("splits", "1");
   if (state.splitView === "races") query.set("view", "races");
+  if (state.predict) query.set("predict", "1");
   if (state.interval) query.set("interval", state.interval);
   if (state.interval === "custom") {
     if (state.splitSize) query.set("every", state.splitSize);
@@ -683,7 +778,7 @@ function syncUrl() {
   url.search = query.toString();
   url.hash = byId("help").open ? "controls" : "";
   if (location.href !== url.href) {
-    try { history.replaceState(null, "", url.href); }
+    try { history.replaceState(history.state, "", url.href); }
     catch { /* Some browsers restrict URL updates for file:// documents. */ }
   }
   return url.href;
@@ -787,7 +882,7 @@ function updateInput(key, value, source) {
   render(source);
 }
 
-function clearDimension(key) {
+function clearDimension(key, source) {
   if (key === "d") {
     state.totalMode = totalEntryMode();
     state.editTotal = null;
@@ -798,7 +893,7 @@ function clearDimension(key) {
     state.cleared = false;
     normalizePin(state);
   }
-  render();
+  render(source);
 }
 
 function distanceUnit() {
@@ -886,22 +981,30 @@ function raceDistances() {
   return sport.presets.map(([label, meters]) => [label, meters]);
 }
 
-function renderRaceDistances(distance, time, speed) {
-  const events = raceDistances();
+function sameDistance(a, b) {
+  return positive(a) && positive(b) && Math.abs(a - b) <= 8 * Number.EPSILON * a;
+}
+
+function raceEvents(distance, predicted = false) {
+  const events = raceDistances().filter(([, meters]) => !predicted || meters >= MI);
   // Keep the user's own distance in the list, even for a non-standard workout.
-  const matches = meters => positive(distance) && Math.abs(meters - distance) <= 8 * Number.EPSILON * meters;
-  if (positive(distance) && !events.some(([, meters]) => matches(meters))) {
+  if (positive(distance) && !events.some(([, meters]) => sameDistance(meters, distance))) {
     const [scale, unit] = distanceUnit();
     events.push([splitDistance(distance / scale, unit), distance]);
     events.sort((a, b) => a[1] - b[1]);
   }
+  return events;
+}
+
+function renderRaceDistances(distance, time, speed) {
+  const events = raceEvents(distance);
   const rows = document.createDocumentFragment();
   for (const [label, meters] of events) {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
     name.textContent = label;
-    const current = matches(meters);
+    const current = sameDistance(meters, distance);
     if (current) {
       row.className = "finish";
       const marker = document.createElement("span");
@@ -916,6 +1019,118 @@ function renderRaceDistances(distance, time, speed) {
     rows.append(row);
   }
   byId("race-rows").replaceChildren(rows);
+}
+
+// Daniels–Gilbert uses metres and minutes. Elsewhere SplitDial stores time in hundredths.
+function runningFitness(meters, minutes) {
+  const v = meters / minutes;
+  const demand = -4.60 + 0.182258 * v + 0.000104 * v * v;
+  const fraction = 0.8 + 0.1894393 * Math.exp(-0.012778 * minutes)
+    + 0.2989558 * Math.exp(-0.1932605 * minutes);
+  return demand / fraction;
+}
+
+function equivalentTime(meters, fitness) {
+  // In the supported race range, fitness decreases as finish time increases.
+  let low = 0, high = TIME_MAX / 6000;
+  for (let i = 0; i < 50; i++) {
+    const mid = (low + high) / 2;
+    if (runningFitness(meters, mid) > fitness) low = mid;
+    else high = mid;
+  }
+  return (low + high) * 3000;
+}
+
+function predictionIssue(distance, time) {
+  if (!positive(distance) || !positive(time)) return "Add your race distance or time to predict other finishes.";
+  if ((distance < MI && !sameDistance(distance, MI)) || (distance > 42195 && !sameDistance(distance, 42195))) {
+    return "Use a recent running race from 1 mile to a marathon (42.195 km).";
+  }
+  if (distance * 100 / time > 10 || !positive(runningFitness(distance, time / 6000))) {
+    return "Check your distance and time. This pace is outside the running models’ range.";
+  }
+  return "";
+}
+
+let predictionKey = "";
+function renderPredictions(distance, time, units) {
+  const issue = predictionIssue(distance, time);
+  byId("prediction-units").hidden = !!issue;
+  setPressed("prediction-units", "unit", state.vu);
+  byId("prediction-table").hidden = !!issue;
+  byId("prediction-note").hidden = !!issue;
+  setHint("prediction-info", issue || "Tap a predicted time to see its splits.");
+  // Keep the tapped button in the DOM if an editor loses focus just before the click.
+  const key = [distance, time, state.du, state.vu].join("|");
+  if (key === predictionKey) return;
+  predictionKey = key;
+  const body = byId("prediction-rows");
+  body.replaceChildren();
+  if (issue) return;
+  const fitness = runningFitness(distance, time / 6000);
+  const rounded = ticks => Math.round(ticks / 100) * 100;
+  for (const [label, meters] of raceEvents(distance, true)) {
+    const current = sameDistance(meters, distance);
+    const row = body.insertRow();
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = label;
+    row.append(name);
+    if (current) {
+      row.className = "finish";
+      const marker = document.createElement("span");
+      marker.className = "race-current";
+      marker.textContent = "Your race";
+      name.append(marker);
+    }
+    const estimates = current ? [time, time] :
+      [time * (meters / distance) ** 1.06, equivalentTime(meters, fitness)];
+    for (const [i, estimate] of estimates.entries()) {
+      const cell = row.insertCell();
+      const ticks = current ? time : rounded(estimate);
+      const finish = splitText(ticks, true);
+      const pace = document.createElement("small");
+      pace.textContent = splitText(rounded(ticks * units.paceMeters / meters)) + " /" + units.paceLabel;
+      if (current) {
+        cell.append(finish, pace);
+        continue;
+      }
+      const method = i ? "Daniels–Gilbert" : "Riegel";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "prediction-time";
+      button.setAttribute("aria-label", method + " · " + label + " in " + finish + " · " + pace.textContent + ". Load splits");
+      button.append(finish, pace);
+      button.addEventListener("click", () => loadPrediction(meters, ticks, method, label));
+      cell.append(button);
+    }
+  }
+}
+
+// Keep the source race in browser history while exploring splits for this result.
+function loadedPrediction() {
+  const entry = history.state;
+  return state.sport === "run" && !state.cleared && entry?.prediction === JSON.stringify(state.inputs) ? entry : null;
+}
+
+function loadPrediction(meters, ticks, method, label) {
+  state.inputs = {d: meters, t: ticks, v: 100 * meters / ticks};
+  // This is a new complete result. Preserve the user's pinned and calculated rows.
+  state.inputs[state.target] = null;
+  state.du = runPresets.find(([, d]) => d === meters)[2];
+  state.editor = null;
+  state.predict = false;
+  state.splitView = "times";
+  state.splitPage = 1;
+  if (state.interval === "custom" && !positive(parseDecimal(state.splitSize))) state.interval = null;
+  try {
+    const raceId = Date.now() + "-" + (++raceSequence);
+    history.pushState({raceId, prediction: JSON.stringify(state.inputs), label: method + " · " + label}, "");
+  } catch { /* The calculator still works if browser history is unavailable. */ }
+  render();
+  const back = byId("back-predictions");
+  if (loadedPrediction()) back.focus({preventScroll: true});
+  byId("calculator").scrollIntoView?.({block: "start"});
 }
 
 function renderSplits(distance, time, speed) {
@@ -935,9 +1150,27 @@ function renderSplits(distance, time, speed) {
   byId("split-views").hidden = rateOnly;
   setPressed("split-views", "view", races ? "races" : "times");
   byId("split-times").hidden = races;
-  byId("race-table").hidden = !races;
+  const predict = races && state.predict;
+  byId("race-panel").hidden = !races;
+  byId("race-tools").hidden = state.sport !== "run";
+  setPressed("race-modes", "race", predict ? "predict" : "same");
+  byId("race-table").hidden = !races || predict;
+  byId("predictions").hidden = !predict;
+  byId("prediction-units").hidden = !predict;
+  const origin = loadedPrediction();
+  byId("return-race").hidden = !origin;
+  if (origin) byId("prediction-source").textContent = origin.label + " · " + splitText(time, true);
   if (races) {
     const units = rateUnits();
+    if (predict) {
+      const preset = runPresets.find(([, meters]) => sameDistance(meters, distance));
+      const [scale, unit] = distanceUnit();
+      const source = preset ? preset[0] : positive(distance) ? splitDistance(distance / scale, unit) : "";
+      byId("split-summary").textContent = state.splits && source
+        ? source + " in " + splitText(time, true) : "Predicted performance";
+      if (state.splits) renderPredictions(distance, time, units);
+      return;
+    }
     const pace = state.mode === "s" ? resultText(speed * 3600 / units.speedMeters) + " " + units.speedLabel
       : splitText(100 * units.paceMeters / speed) + " / " + units.paceLabel;
     const prefix = rateOnly ? "" : state.mode === "s" ? "Same speed · " : "Same pace · ";
@@ -1121,7 +1354,7 @@ function buildWheels(id, key, parts) {
 
     const wheel = {drum, input, part, ticks, index: null, digit: null, alignment: null};
     const isOpen = () => state.editor === key && (key === "t" || state.mode === "p");
-    let settleTimer;
+    let settleTimer, touching = false;
     function readScroll() {
       if (!isOpen()) return;
       const height = ticks[0].getBoundingClientRect().height;
@@ -1145,16 +1378,29 @@ function buildWheels(id, key, parts) {
       }
     }
 
-    drum.addEventListener("scroll", () => {
-      readScroll();
+    function settleAfterScroll() {
       clearTimeout(settleTimer);
       settleTimer = setTimeout(() => {
-        if (isOpen() && !drum.classList.contains("dragging")) alignDrum(wheel);
+        if (touching || drum.classList.contains("dragging")) return;
+        if (isOpen()) alignDrum(wheel);
+        finishEdit(wheel);
       }, 240);
+    }
+    drum.addEventListener("scroll", () => {
+      readScroll();
+      settleAfterScroll();
     }, {passive: true});
 
     let drag = null;
+    drum.addEventListener("touchstart", () => { touching = true; }, {passive: true});
+    for (const type of ["touchend", "touchcancel"]) {
+      drum.addEventListener(type, () => {
+        touching = false;
+        settleAfterScroll();
+      }, {passive: true});
+    }
     drum.addEventListener("pointerdown", event => {
+      finishEdit(wheel);
       if (event.pointerType !== "mouse" || event.button !== 0) return;
       drag = {id: event.pointerId, y: event.clientY, top: drum.scrollTop, moved: false};
     });
@@ -1177,6 +1423,7 @@ function buildWheels(id, key, parts) {
       readScroll();
       drum.classList.remove("dragging");
       if (isOpen()) alignDrum(wheel);
+      finishEdit(wheel);
     }
     drum.addEventListener("pointerup", finishDrag);
     drum.addEventListener("pointercancel", finishDrag);
@@ -1205,7 +1452,7 @@ function buildWheels(id, key, parts) {
     function arrowStep(event) {
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return false;
       event.preventDefault();
-      editWheel(key, part, event.key === "ArrowUp" ? 1 : -1);
+      editWheel(key, part, event.key === "ArrowUp" ? 1 : -1, false, arrowGesture(event));
       return true;
     }
     drum.addEventListener("keydown", event => {
@@ -1229,7 +1476,7 @@ function buildWheels(id, key, parts) {
       input.hidden = true;
       if (state.pinned === key && state.inputs[key] == null) {
         normalizePin(state);
-        render();
+        render(input);
       }
     });
     input.addEventListener("keydown", event => {
@@ -1347,7 +1594,7 @@ function buildNumberEditor(id, key) {
     reading.textContent = value == null ? "Tap to type" : numberText(value);
     unitLabel.textContent = unit;
     entryUnit.textContent = unit;
-    if (source !== input) input.value = numberText(value);
+    if (source !== input || entry.hidden) input.value = numberText(value);
     for (const tick of ticks) {
       const neighbour = shifted(Number(tick.dataset.offset));
       tick.disabled = neighbour == null;
@@ -1365,12 +1612,12 @@ function buildNumberEditor(id, key) {
     return null;
   }
 
-  function move(count) {
+  function move(count, source) {
     const next = shifted(count);
     if (next == null) return false;
     const value = toCalculatorValue(kind, next);
     if (!nonnegative(value)) return false;
-    updateInput(key, value);
+    updateInput(key, value, source);
     return true;
   }
 
@@ -1418,8 +1665,8 @@ function buildNumberEditor(id, key) {
     input.removeAttribute("aria-invalid");
     const blank = !input.value.trim() && !draft.cancelled;
     draft = null;
-    if (blank && current != null) clearDimension(key);
-    else render();
+    if (blank && current != null) clearDimension(key, input);
+    else render(input);
   });
   input.addEventListener("keydown", event => {
     if (event.key === "Escape" || event.key === "Enter") {
@@ -1438,7 +1685,7 @@ function buildNumberEditor(id, key) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
-      move(event.key === "ArrowUp" ? 1 : -1);
+      move(event.key === "ArrowUp" ? 1 : -1, arrowGesture(event));
       if (!entry.hidden) {
         draft.text = input.value;
         entryUnit.hidden = false;
@@ -1467,11 +1714,11 @@ function buildNumberEditor(id, key) {
     if (Math.sign(delta) !== Math.sign(wheelDelta)) wheelDelta = 0;
     wheelDelta += delta;
     if (Math.abs(wheelDelta) >= row / 2) {
-      move(Math.sign(wheelDelta));
+      move(Math.sign(wheelDelta), wheel);
       wheelDelta = 0;
     }
     clearTimeout(wheelTimer);
-    wheelTimer = setTimeout(() => { wheelDelta = 0; }, 150);
+    wheelTimer = setTimeout(() => { wheelDelta = 0; finishEdit(wheel); }, 200);
   }, {passive: false});
 
   wheel.addEventListener("pointerdown", event => {
@@ -1496,7 +1743,7 @@ function buildNumberEditor(id, key) {
     if (stops) {
       const direction = Math.sign(stops);
       for (let i = 0; i < Math.abs(stops); i++) {
-        if (!move(direction)) break;
+        if (!move(direction, drag)) break;
       }
       drag.start = event.clientY + distance - stops * drag.row;
     }
@@ -1505,6 +1752,7 @@ function buildNumberEditor(id, key) {
   });
   function settle(event) {
     if (event.pointerId !== drag?.id) return;
+    finishEdit(drag);
     drag = null;
     track.style.transform = "";
   }
@@ -1745,10 +1993,113 @@ function render(source) {
     : nextResult ? "Changing " + names([state.editor]) + " updates " + names([nextResult]) + "." : "";
   if (guide.textContent !== message) guide.textContent = message;
   renderSplits(distance, values.t, values.v);
+  trackEdit(source);
   syncUrl();
 }
 
 let state = readUrl();
+// History belongs to this page only. Keep the entire view for restoration,
+// but moving between editors, split pages and views isn't itself an edit.
+const past = [], future = [];
+let current = null, pending = null, raceSequence = 0;
+const undoButton = byId("undo");
+
+function snapshot() {
+  const {sport, du, vu, inputs, target, pinned, cleared, totalMode, steps, interval, splitSize, splitUnit} = state;
+  const raceId = history.state?.raceId ?? null;
+  const signature = JSON.stringify([raceId, sport, du, vu, inputs, target, pinned, cleared,
+    inputs.d == null ? null : totalMode, steps, interval, interval === "custom" && [splitSize, splitUnit]]);
+  return {model: JSON.stringify(state), help: byId("help").open, raceId, signature};
+}
+
+function remember(before) {
+  past.push(before);
+  if (past.length > 50) past.shift();
+  future.length = 0;
+}
+
+// Keep a single starting point while a drum coasts or a number is typed.
+// Going back to the original value (including Escape) leaves redo intact.
+function finishEdit(source) {
+  if (!pending || (source && pending.source !== source)) return;
+  if (pending.before.signature !== current.signature) remember(pending.before);
+  pending = null;
+}
+
+// A held arrow key repeats keydown until release. Distinct presses remain separate.
+function arrowGesture(event) {
+  const control = event.target.closest(".digit, .number-wheel");
+  if (!event.repeat) finishEdit(control);
+  return control;
+}
+
+document.addEventListener("keyup", event => {
+  if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+    const control = event.target.closest?.(".digit, .number-wheel");
+    if (control) finishEdit(control);
+  }
+});
+
+function trackEdit(source) {
+  const next = snapshot();
+  if (pending && pending.source !== source) finishEdit();
+  if (current && next.signature !== current.signature) {
+    if (source) pending ??= {before: current, source};
+    else remember(current);
+  }
+  current = next;
+  undoButton.disabled = !past.length && (!pending || pending.before.signature === next.signature);
+}
+
+function restoreEdit(redo = false) {
+  if (document.activeElement?.matches("input")) document.activeElement.blur();
+  finishEdit();
+  const from = redo ? future : past;
+  if (!from.length) return;
+  const next = from.at(-1);
+  // Predictions already have a browser entry. Cross that boundary exactly
+  // once and let popstate reconcile both kinds of navigation.
+  if (next.raceId !== current.raceId) {
+    history.go(redo ? 1 : -1);
+    return;
+  }
+  from.pop();
+  (redo ? past : future).push(current);
+  current = null;
+  state = JSON.parse(next.model);
+  byId("help").open = next.help;
+  buildPresets();
+  render();
+}
+
+function navigateHistory() {
+  finishEdit();
+  const destination = history.state?.raceId ?? null;
+  // Back to predictions may skip edits made while looking at a result.
+  // Browser Forward then restores that result with its latest split settings.
+  for (const [from, to] of [[past, future], [future, past]]) {
+    let i = from.length - 1;
+    while (i >= 0 && from[i].raceId !== destination) i--;
+    if (i < 0) continue;
+    from.length = i;
+    to.push(current);
+    current = null;
+    return;
+  }
+  past.length = future.length = 0;
+  current = null;
+}
+
+undoButton.addEventListener("click", () => restoreEdit());
+document.addEventListener("keydown", event => {
+  if ((!event.metaKey && !event.ctrlKey) || event.altKey || event.isComposing) return;
+  const key = event.key.toLowerCase();
+  if (key !== "z" && !(event.ctrlKey && key === "y")) return;
+  event.preventDefault();
+  restoreEdit(event.shiftKey || key === "y");
+}, true);
+document.addEventListener("focusout", event => finishEdit(event.target));
+
 const totalButtons = $all("[data-total]");
 const rateButtons = $all("[data-mode]");
 const totalEditor = buildNumberEditor("total", "d");
@@ -1775,6 +2126,7 @@ for (const [key, sport] of Object.entries(sports)) {
       state.editTotal = null;
     }
     state.sport = key;
+    state.predict = false;
     state.mode = sport.mode;
     state.interval = null;
     state.splitSize = "";
@@ -1806,6 +2158,16 @@ for (const button of $all("#split-views button")) button.addEventListener("click
   state.splitView = button.dataset.view;
   render();
 });
+for (const button of $all("#race-modes button")) button.addEventListener("click", () => {
+  state.splitView = "races";
+  state.predict = button.dataset.race === "predict";
+  render();
+});
+for (const button of $all("#prediction-units button")) button.addEventListener("click", () => {
+  state.vu = button.dataset.unit;
+  render();
+});
+byId("back-predictions").addEventListener("click", () => history.back());
 for (const button of splitButtons) button.addEventListener("click", event => {
   if (state.interval !== button.dataset.interval) {
     state.interval = button.dataset.interval;
@@ -1823,7 +2185,7 @@ splitSize.addEventListener("input", () => {
   if (!/^[0-9]*[.,]?[0-9]*$/.test(splitSize.value)) splitSize.value = state.splitSize;
   state.splitSize = splitSize.value;
   state.splitPage = 1;
-  render();
+  render(splitSize);
 });
 splitSize.addEventListener("keydown", event => {
   if (event.key === "Enter" || event.key === "Escape") splitSize.blur();
@@ -1895,8 +2257,12 @@ byId("share").addEventListener("click", async () => {
   }
 });
 byId("help").open = location.hash === "#controls";
-byId("help").addEventListener("toggle", syncUrl);
+byId("help").addEventListener("toggle", () => {
+  if (current) current.help = byId("help").open;
+  syncUrl();
+});
 window.addEventListener("popstate", () => {
+  navigateHistory();
   state = readUrl();
   byId("help").open = location.hash === "#controls";
   buildPresets();
@@ -1906,7 +2272,39 @@ buildPresets();
 render();
 
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  const workers = navigator.serviceWorker;
+  const registration = workers.register("./sw.js", {updateViaCache: "none"}).catch(() => null);
+  if (navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches) {
+    // Keep in sync with the offline cache release in sw.js. A newly installed
+    // worker may already match the open page, particularly on first launch.
+    const pageVersion = 21;
+    const checkVersion = () => workers.controller?.postMessage({type: "splitdial-version"});
+    workers.addEventListener("message", event => {
+      if (event.data?.type === "splitdial-version" && event.data.version > pageVersion) {
+        byId("app-update").hidden = false;
+      }
+    });
+    workers.addEventListener("controllerchange", checkVersion);
+    checkVersion();
+
+    // A Home Screen app can return to the foreground without navigating.
+    let lastCheck = 0;
+    async function checkForUpdate() {
+      if (document.hidden) return;
+      checkVersion();
+      if (!navigator.onLine || Date.now() - lastCheck < 30000) return;
+      lastCheck = Date.now();
+      const active = await registration;
+      if (active) await active.update().catch(() => { lastCheck = 0; });
+    }
+    document.addEventListener("visibilitychange", checkForUpdate);
+    window.addEventListener("pageshow", event => { if (event.persisted) checkForUpdate(); });
+    window.addEventListener("online", checkForUpdate);
+    byId("refresh-app").addEventListener("click", () => {
+      syncUrl();
+      location.reload();
+    });
+  }
 }
 </script>
 </body>
