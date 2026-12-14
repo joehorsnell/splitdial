@@ -1,7 +1,7 @@
 "use strict";
 
 const prefix = "splitdial-" + self.registration.scope + "-";
-const cacheName = prefix + "v16";
+const cacheName = prefix + "v17";
 const shell = new URL("./", self.registration.scope).href;
 const assets = ["./index.html", "./site.webmanifest", "./icon-192.png", "./icon-512.png"];
 
