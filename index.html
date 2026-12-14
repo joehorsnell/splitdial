@@ -248,6 +248,64 @@ input::placeholder { color: #728296; opacity: 1; }
   margin-top: 9px; background: var(--surface); border-radius: var(--radius);
   border: 1px solid var(--line); font-variant-numeric: tabular-nums;
 }
+.split-head, .compare-bar { display: flex; align-items: center; }
+.split-head .splits-toggle { flex: 1; min-width: 0; border-radius: 14px; }
+.split-head .action, .compare-bar .action { color: var(--teal-dark); min-height: 40px; }
+.split-head #compare, .compare-bar #swap { background: var(--mint); }
+.split-head #compare { margin-right: 6px; }
+.split-head #compare:hover, .compare-bar #swap:hover { background: #c9ebe0; }
+.compare-bar { padding: 5px 4px 5px 13px; gap: 4px; }
+.reference { display: grid; margin-right: auto; font-size: .9375rem; gap: 1px; overflow-wrap: anywhere; }
+.reference span { color: var(--teal-dark); font-size: .8125rem; font-weight: 650; }
+.compare-bar .clear { margin: 0; }
+#comparison .splits-toggle {
+  min-height: 44px; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px;
+  background: #f0faf6; color: var(--teal-dark); font-size: .875rem; font-weight: 690;
+}
+#comparison .splits-toggle:hover { background: var(--mint); }
+#compare-gap { margin-right: auto; font-weight: 610; overflow-wrap: anywhere; }
+#compare-gap[data-behind=true], .comparison-table td[data-behind=true] { color: #964517; }
+.delta {
+  display: inline-block; order: 2; border-radius: 5px; background: #d6f1e8; color: var(--teal-dark);
+  font-variant-numeric: tabular-nums; font-size: .75rem; font-weight: 710;
+  padding: 2px 5px; line-height: 1.15; overflow-wrap: anywhere;
+}
+.reading .delta { margin-top: 2px; }
+/* Keep the editor still when the first difference appears during a swipe. */
+.calculator[data-comparing=true][data-editing=true] .value-choice { min-height: 4.375rem; }
+@container (max-width: 460px) {
+  .calculator[data-comparing=true][data-editing=true] .value-choice { min-height: 4.125rem; }
+}
+.delta[data-behind=true] { background: #ffecdc; color: #914012; }
+.delta[data-neutral=true] { background: #e6ecf4; color: #3e5069; }
+.comparison-table td:nth-child(2) { color: var(--muted); }
+.comparison-table td:nth-child(3) { font-weight: 700; }
+.comparison-table td:last-child { color: var(--teal-dark); }
+.comparison-table td[data-neutral=true] { color: var(--muted); }
+.comparison-table th span { font-size: .75rem; color: var(--muted); font-weight: 550; }
+#compare-limit { margin: 0 12px 10px; text-align: left; }
+.comparison-table thead th { white-space: normal; }
+@media (max-width: 510px) {
+  .split-head .splits-toggle { gap: 6px; padding-inline: 9px 12px; }
+  .split-head:has(#compare:not([hidden])) .field-icon { display: none; }
+  .compare-bar { gap: 1px; padding-inline: 9px 2px; }
+  .compare-bar .action, .split-head .action { padding-inline: 8px; }
+  .reference { font-size: .875rem; }
+  #comparison .splits-toggle { padding-inline: 9px 13px; }
+  .split-table.comparison-table { table-layout: auto; }
+  .split-table.comparison-table :is(th,td) { padding: 8px 4px; }
+  .split-table.comparison-table :is(th,td):first-child { padding-left: 8px; }
+  .split-table.comparison-table :is(th,td):last-child { padding-right: 8px; }
+  .comparison-table th span { display: block; }
+}
+@media (max-width: 380px) {
+  .split-table.comparison-table thead th { font-size: .75rem; }
+  .compare-bar .action { padding-inline: 6px; }
+  .comparison-table td { font-size: .8125rem; }
+}
+@media (pointer: coarse) {
+  .split-head .action, .compare-bar .action { min-height: 44px; }
+}
 .splits-toggle {
   display: flex; width: 100%; align-items: center; gap: 9px; padding: 9px 16px 9px 11px;
   background: transparent; border: 0; border-radius: inherit; text-align: left;
@@ -514,14 +572,35 @@ details p { line-height: 1.5; margin: 8px 0 0; }
     <p id="guide" class="guide" aria-live="polite"></p>
     <button type="button" id="recalculate" class="recalculate" hidden>Recalculate</button>
   </div>
-  <section class="splits" id="splits" aria-labelledby="split-title" hidden>
-    <button type="button" class="splits-toggle" id="split-toggle" aria-expanded="false" aria-controls="split-panel">
-      <span class="field-icon" aria-hidden="true">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c6-4 9 4 15 0v10c-6 4-9-4-15 0"/></svg>
-      </span>
-      <span class="field-name" id="split-title">Splits</span>
-      <span id="split-summary"></span>
+  <section class="splits" id="comparison" aria-label="Comparison" hidden>
+    <div class="compare-bar">
+      <div class="reference"><span>Reference</span><strong id="reference"></strong></div>
+      <button type="button" class="action" id="swap" aria-label="Swap current and reference">Swap</button>
+      <button type="button" class="action" id="update-reference" aria-label="Update reference to current calculation">Update</button>
+      <button type="button" class="clear" id="close-compare" aria-label="End comparison">×</button>
+    </div>
+    <div id="compare-details" hidden>
+      <table class="split-table comparison-table" aria-label="Comparison details">
+        <thead><tr><th scope="col">Metric</th><th scope="col">Reference</th><th scope="col">Current</th><th scope="col">Change</th></tr></thead>
+        <tbody id="compare-rows"></tbody>
+      </table>
+    </div>
+    <button type="button" class="splits-toggle" id="compare-toggle" aria-expanded="false" aria-controls="compare-details">
+      <span id="compare-gap" aria-live="polite"></span>
+      <span id="compare-label">Details</span>
     </button>
+  </section>
+  <section class="splits" id="splits" aria-labelledby="split-title" hidden>
+    <div class="split-head">
+      <button type="button" class="splits-toggle" id="split-toggle" aria-expanded="false" aria-controls="split-panel">
+        <span class="field-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4c6-4 9 4 15 0v10c-6 4-9-4-15 0"/></svg>
+        </span>
+        <span class="field-name" id="split-title">Splits</span>
+        <span id="split-summary"></span>
+      </button>
+      <button type="button" class="action" id="compare" aria-controls="comparison" hidden>Compare</button>
+    </div>
     <div id="split-panel" hidden>
       <div class="segmented split-views" id="split-views" role="group" aria-label="Splits view">
         <button type="button" data-view="times" aria-controls="split-times" aria-pressed="true">Split times</button>
@@ -546,9 +625,10 @@ details p { line-height: 1.5; margin: 8px 0 0; }
           </select>
         </div>
         <p class="hint" id="split-error" role="status" hidden></p>
+        <p class="hint" id="compare-limit" hidden></p>
         <div class="split-scroll" id="split-scroll">
-          <table class="split-table" aria-label="Even pace splits">
-            <thead><tr><th scope="col">Distance</th><th scope="col">Split</th><th scope="col">Cumulative</th></tr></thead>
+          <table class="split-table" id="split-table" aria-label="Even pace splits">
+            <thead><tr id="split-headings"><th scope="col">Distance</th><th scope="col">Split</th><th scope="col">Cumulative</th></tr></thead>
             <tbody id="split-rows"></tbody>
           </table>
         </div>
@@ -593,7 +673,11 @@ details p { line-height: 1.5; margin: 8px 0 0; }
       <p>Tap Distance in the Total row and choose 5K. Enter 20 in Time’s minutes drum to see your pace. Pin Rate, then edit Time to see how far you can go at that pace.</p>
       <p>The first value you enter is pinned. Editing either other row updates the third. Tap Pin to hold a different value, including a calculated one. If you edit the pinned row, it stays pinned at the new value.</p>
       <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. Concept2 ergs also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
-      <p>Undo restores the last change, including Reset all. A swipe or one visit to a text field counts as one edit. Use Ctrl+Z or ⌘Z to undo and add Shift to redo. SplitDial remembers up to 50 changes while this page is open. Shared links include only the current calculation.</p>
+      <p>Undo restores the last change, including Reset all. A swipe or one visit to a text field counts as one edit. Use Ctrl+Z or ⌘Z to undo and add Shift to redo. SplitDial remembers up to 50 changes while this page is open. Shared links leave out the undo history.</p>
+      <h2>Comparing two efforts</h2>
+      <p>After entering a 20-minute 5K, tap Compare beside Splits. Keep Total pinned and change Time to 19:30. You’ll see the 30 seconds saved, the 6 seconds per kilometre faster pace and the 2.56% increase in speed. Tap Details for both sets of values.</p>
+      <p>The distance gap assumes an even pace and compares both efforts at the earlier finish. In this example you’re 125 m ahead at 19:30. Open Split times to see the cumulative gap at each shared checkpoint.</p>
+      <p>Swap exchanges the two calculations, including their pins. Update replaces the reference with your current calculation. Clearing a value keeps the reference. Tap × beside the reference to finish comparing, or change sport to start a new comparison. Copy link includes both efforts.</p>
       <h2>Splits and race predictions</h2>
       <p>Open Splits after a calculation to see the time for each interval at an even pace. Tap a distance or set a custom interval. Cumulative shows elapsed time from the start, including any shorter final split.</p>
       <p>Choose Race distances in Splits to see finish times if you maintained the same pace throughout each race. You can also enter just a speed or pace and open Race distances directly.</p>
@@ -713,7 +797,7 @@ const numberSteps = {
 function blankState() {
   return {sport: "run", du: "m", vu: "m", mode: "p", totalMode: "d", editTotal: null, target: null, pinned: null, editor: null, cleared: false,
     splits: false, splitView: "times", predict: false, interval: null, splitSize: "", splitUnit: "m", splitPage: 1,
-    steps: {}, inputs: {d: null, t: null, v: null}};
+    reference: null, details: false, steps: {}, inputs: {d: null, t: null, v: null}};
 }
 
 function readUrl() {
@@ -721,12 +805,14 @@ function readUrl() {
   const model = blankState();
   if (Object.hasOwn(sports, query.get("sport"))) model.sport = query.get("sport");
   const sport = sports[model.sport];
+  model.reference = readReference(query, model.sport);
+  model.details = Boolean(model.reference && query.get("details") === "1");
   for (const [kind, {options, initial}] of Object.entries(numberSteps)) {
     const step = Number(query.get(kind + "Step"));
     if (step !== initial && options.includes(step)) model.steps[kind] = step;
   }
   for (const name of ["du", "vu"]) if (query.get(name) === "i") model[name] = "i";
-  model.splits = query.get("splits") === "1";
+  model.splits = !model.details && query.get("splits") === "1";
   if (query.get("view") === "races") model.splitView = "races";
   model.predict = model.sport === "run" && query.get("predict") === "1";
   model.interval = query.get("interval");
@@ -797,6 +883,15 @@ function syncUrl() {
     if (state.inputs[key] != null) query.set(key === "d" && state.totalMode === "c" ? "cal" : key, state.inputs[key]);
   }
   if (state.cleared) query.set("hide", "1");
+  if (state.reference) {
+    const ref = state.reference;
+    for (const key of dimensions) {
+      if (ref.inputs[key] != null) query.set(referenceKey(key, ref.totalMode), ref.inputs[key]);
+    }
+    if (ref.totalMode === "c" && ref.target === "d") query.set("refTotal", "cal");
+    query.set("refPin", ref.pinned);
+    if (state.details) query.set("details", "1");
+  }
   url.search = query.toString();
   url.hash = byId("help").open ? "controls" : "";
   if (location.href !== url.href) {
@@ -846,10 +941,10 @@ function totalEntryMode() {
   return state.editTotal ?? state.totalMode;
 }
 
-function totalFor(mode, values) {
-  if (mode === state.totalMode) return values.d;
+function totalFor(mode, values, model = state) {
+  if (mode === model.totalMode) return values.d;
   if (values.d == null || !positive(values.v) || !nonnegative(values.t)) return null;
-  const other = values.t * totalPerSecond(values.v, mode) / 100;
+  const other = values.t * totalPerSecond(values.v, mode, sports[model.sport]) / 100;
   return nonnegative(other) ? other : null;
 }
 
@@ -993,6 +1088,160 @@ function splitDistance(amount, unit) {
   return value + " " + unit;
 }
 
+// A reference holds the two original inputs, not rounded screen values.
+// Both calculations use the current display units and the same sport.
+function captureReference() {
+  const {inputs, target, totalMode, pinned} = state;
+  return {inputs: {...inputs}, target, totalMode, pinned};
+}
+
+function referenceKey(key, mode) {
+  return key === "d" && mode === "c" ? "refCal" : "ref" + key.toUpperCase();
+}
+
+function readReference(query, sport) {
+  const calories = query.has("refCal") || query.get("refTotal") === "cal";
+  if (calories && (!sports[sport].erg || query.has("refD"))) return null;
+  const totalMode = calories ? "c" : "d";
+  const inputs = {d: null, t: null, v: null};
+  for (const key of dimensions) {
+    const raw = query.get(referenceKey(key, totalMode));
+    if (raw == null) continue;
+    if (!positive(Number(raw))) return null;
+    inputs[key] = Number(raw);
+  }
+  const entered = dimensions.filter(key => inputs[key] != null);
+  if (entered.length !== 2) return null;
+  const target = dimensions.find(key => inputs[key] == null);
+  const pin = query.get("refPin");
+  const ref = {inputs, target, totalMode, pinned: entered.includes(pin) ? pin : entered[0]};
+  return completeEffort({...ref, sport}) ? ref : null;
+}
+
+function completeEffort(model, values = calculated(model)) {
+  const d = totalFor("d", values, model);
+  if (![d, values.t, values.v].every(positive)) return null;
+  const result = {d, t: values.t, v: values.v};
+  if (sports[model.sport].erg) {
+    result.cal = totalFor("c", values, model);
+    if (!positive(result.cal) || !positive(caloriesPerHour(values.v, sports[model.sport]))) return null;
+  }
+  return result;
+}
+
+function timeGap(ticks) {
+  const amount = Math.round(Math.abs(ticks));
+  if (amount === 0) return "0 s";
+  return amount < 6000 ? resultText(amount / 100) + " s" : splitText(amount, true);
+}
+
+function distanceGap(meters) {
+  const [scale, unit] = distanceUnit();
+  if (unit === "km" && meters < 1000) return resultText(meters) + " m";
+  if (unit === "mi" && meters < MI) return resultText(meters / YD) + " yd";
+  return resultText(meters / scale) + " " + unit;
+}
+
+const compareFields = {
+  d: "Distance", cal: "Calories", t: "Time", p: "Pace", s: "Speed", c: "Cal/h", w: "Watts"
+};
+const comparisonCells = {};
+for (const [key, label] of Object.entries(compareFields)) {
+  const badge = document.createElement("span");
+  badge.className = "delta";
+  badge.hidden = true;
+  byId("value-" + key).closest(".value-choice, .reading").append(badge);
+  const row = byId("compare-rows").insertRow();
+  const title = document.createElement("th");
+  title.scope = "row";
+  const unit = document.createElement("span");
+  title.append(label, " ", unit);
+  row.append(title);
+  comparisonCells[key] = {badge, row, unit, reference: row.insertCell(), current: row.insertCell(), change: row.insertCell()};
+}
+
+function comparisonMetrics(effort, scale, units) {
+  const {d, t, v, cal} = effort;
+  const metrics = {d: d / scale, t, p: units.paceMeters * 100 / v, s: v * 3600 / units.speedMeters};
+  if (cal != null) Object.assign(metrics, {cal, c: caloriesPerHour(v), w: watts(v)});
+  return metrics;
+}
+
+function comparisonChange(key, now, before, scale) {
+  const delta = now - before;
+  if (!Number.isFinite(delta) || nearlyEqual(now, before)) return "";
+  let amount = Math.abs(delta);
+  const sign = delta < 0 ? "−" : "+";
+  if (key === "d") return amount * scale < .005 ? "" : sign + distanceGap(amount * scale);
+  if (key === "p" || key === "t") return Math.round(amount) ? sign + timeGap(amount) : "";
+  if (key === "s") amount = 100 * amount / before;
+  const text = resultText(amount);
+  if (text === "0" || text === "—") return "";
+  return sign + text + (key === "s" ? "%" : key === "w" ? " W" : "");
+}
+
+function renderComparison(now, ref, units, scale, distUnit) {
+  byId("compare").hidden = !now || !!ref;
+  if (!ref && byId("comparison").hidden) return;
+  byId("calculator").dataset.comparing = Boolean(ref);
+  byId("comparison").hidden = !ref;
+  if (!ref) {
+    for (const {badge} of Object.values(comparisonCells)) {
+      badge.hidden = true;
+      badge.textContent = "";
+    }
+    return;
+  }
+  const goal = state.reference.totalMode === "c" ? resultText(ref.cal) + " Cal" : splitDistance(ref.d / scale, distUnit);
+  byId("reference").textContent = goal + " · " + splitText(ref.t, true);
+  const equal = now && nearlyEqual(now.t, ref.t) && nearlyEqual(now.d, ref.d);
+  byId("swap").disabled = byId("update-reference").disabled = !now || equal;
+  byId("compare-toggle").setAttribute("aria-expanded", state.details);
+  byId("compare-details").hidden = !state.details;
+  byId("compare-label").textContent = state.details ? "Hide details" : "Details";
+
+  const gap = byId("compare-gap");
+  let summary = "Complete the calculation";
+  let behind = false;
+  if (now) {
+    const ticks = Math.min(now.t, ref.t);
+    const meters = (now.v - ref.v) * (ticks / 100);
+    behind = meters < 0 && !nearlyEqual(now.v, ref.v);
+    summary = equal ? "Same as reference" : nearlyEqual(now.v, ref.v) || Math.abs(meters) < .005
+      ? "Level at " + splitText(ticks, true)
+      : distanceGap(Math.abs(meters)) + (behind ? " behind at " : " ahead at ") + splitText(ticks, true);
+  }
+  if (gap.textContent !== summary) gap.textContent = summary;
+  gap.dataset.behind = behind;
+  const reference = comparisonMetrics(ref, scale, units);
+  const current = now && comparisonMetrics(now, scale, units);
+  const unitLabels = {d: distUnit, p: "/ " + units.paceLabel, s: units.speedLabel};
+  for (const [key, cells] of Object.entries(comparisonCells)) {
+    const {badge, row, unit, change} = cells;
+    const value = current?.[key], before = reference[key];
+    const delta = now && before != null ? comparisonChange(key, value, before, scale) : "";
+    const neutral = key === "d" || key === "cal" || !delta;
+    const slower = !neutral && (key === "t" || key === "p" ? value > before : value < before);
+    badge.hidden = !delta;
+    if (badge.textContent !== delta) badge.textContent = delta;
+    if (delta) {
+      badge.dataset.behind = slower;
+      badge.dataset.neutral = neutral;
+    }
+    if (!state.details) continue;
+    row.hidden = before == null;
+    if (row.hidden) continue;
+    const format = n => key === "p" || key === "t" ? splitText(n, key === "t")
+      : key === "d" ? splitFormatter.format(n) : resultText(n);
+    unit.textContent = unitLabels[key] || "";
+    cells.reference.textContent = format(before);
+    cells.current.textContent = now ? format(value) : "—";
+    change.textContent = delta || "—";
+    change.dataset.neutral = neutral;
+    change.dataset.behind = slower;
+  }
+}
+
 const splitButtons = $all("#split-options button");
 const splitSize = byId("split-size");
 const splitScroll = byId("split-scroll");
@@ -1012,14 +1261,14 @@ function raceDistances() {
   return sport.presets.map(([label, meters]) => [label, meters]);
 }
 
-function sameDistance(a, b) {
+function nearlyEqual(a, b) {
   return positive(a) && positive(b) && Math.abs(a - b) <= 8 * Number.EPSILON * a;
 }
 
 function raceEvents(distance, predicted = false) {
   const events = raceDistances().filter(([, meters]) => !predicted || meters >= MI);
   // Keep the user's own distance in the list, even for a non-standard workout.
-  if (positive(distance) && !events.some(([, meters]) => sameDistance(meters, distance))) {
+  if (positive(distance) && !events.some(([, meters]) => nearlyEqual(meters, distance))) {
     const [scale, unit] = distanceUnit();
     events.push([splitDistance(distance / scale, unit), distance]);
     events.sort((a, b) => a[1] - b[1]);
@@ -1035,7 +1284,7 @@ function renderRaceDistances(distance, time, speed) {
     const name = document.createElement("th");
     name.scope = "row";
     name.textContent = label;
-    const current = sameDistance(meters, distance);
+    const current = nearlyEqual(meters, distance);
     if (current) {
       row.className = "finish";
       const marker = document.createElement("span");
@@ -1074,7 +1323,7 @@ function equivalentTime(meters, fitness) {
 
 function predictionIssue(distance, time) {
   if (!positive(distance) || !positive(time)) return "Add your race distance or time to predict other finishes.";
-  if ((distance < MI && !sameDistance(distance, MI)) || (distance > 42195 && !sameDistance(distance, 42195))) {
+  if ((distance < MI && !nearlyEqual(distance, MI)) || (distance > 42195 && !nearlyEqual(distance, 42195))) {
     return "Use a recent running race from 1 mile to a marathon (42.195 km).";
   }
   if (distance * 100 / time > 10 || !positive(runningFitness(distance, time / 6000))) {
@@ -1101,7 +1350,7 @@ function renderPredictions(distance, time, units) {
   const fitness = runningFitness(distance, time / 6000);
   const rounded = ticks => Math.round(ticks / 100) * 100;
   for (const [label, meters] of raceEvents(distance, true)) {
-    const current = sameDistance(meters, distance);
+    const current = nearlyEqual(meters, distance);
     const row = body.insertRow();
     const name = document.createElement("th");
     name.scope = "row";
@@ -1164,7 +1413,7 @@ function loadPrediction(meters, ticks, method, label) {
   byId("calculator").scrollIntoView?.({block: "start"});
 }
 
-function renderSplits(distance, time, speed) {
+function renderSplits(distance, time, speed, reference) {
   const rateOnly = positive(speed) && distance == null && time == null && !state.cleared;
   const valid = rateOnly || (positive(distance) && positive(time) && positive(speed));
   byId("splits").hidden = !valid;
@@ -1194,7 +1443,7 @@ function renderSplits(distance, time, speed) {
   if (races) {
     const units = rateUnits();
     if (predict) {
-      const preset = runPresets.find(([, meters]) => sameDistance(meters, distance));
+      const preset = runPresets.find(([, meters]) => nearlyEqual(meters, distance));
       const [scale, unit] = distanceUnit();
       const source = preset ? preset[0] : positive(distance) ? splitDistance(distance / scale, unit) : "";
       byId("split-summary").textContent = state.splits && source
@@ -1234,7 +1483,8 @@ function renderSplits(distance, time, speed) {
   byId("split-summary").textContent = summary;
   if (!state.splits) return;
 
-  const key = [state.sport, state.du, distance, time, speed, state.interval, state.splitSize, unit, state.splitPage].join("|");
+  const key = [state.sport, state.du, distance, time, speed, state.interval, state.splitSize, unit, state.splitPage,
+    reference?.d, reference?.t].join("|");
   if (key === splitRenderKey) return;
   splitRenderKey = key;
   for (const [index, option] of options.entries()) {
@@ -1253,7 +1503,24 @@ function renderSplits(distance, time, speed) {
   splitScroll.hidden = !usable;
   byId("split-pages").hidden = pages <= 1;
   splitRows.replaceChildren();
+  const shorter = reference && reference.d < distance && !nearlyEqual(reference.d, distance);
+  setHint("compare-limit", usable && shorter
+    ? "Reference ends at " + splitDistance(reference.d / splitUnits[unit], unit) + ". Later splits show your current time only." : "");
   if (!usable) return;
+
+  const ahead = reference && speed > reference.v;
+  const level = reference && nearlyEqual(speed, reference.v);
+  const headers = reference
+    ? ["Distance", "Reference", "Current", level ? "Gap" : ahead ? "Ahead" : "Behind"]
+    : ["Distance", "Split", "Cumulative"];
+  byId("split-table").classList.toggle("comparison-table", !!reference);
+  byId("split-table").setAttribute("aria-label", reference ? "Cumulative split comparison" : "Even pace splits");
+  byId("split-headings").replaceChildren(...headers.map(label => {
+    const heading = document.createElement("th");
+    heading.scope = "col";
+    heading.textContent = label;
+    return heading;
+  }));
 
   // Calculate every checkpoint from the original full-precision values.
   // Rounding and summing each displayed split would drift over a long race.
@@ -1273,11 +1540,23 @@ function renderSplits(distance, time, speed) {
       lastLeg.textContent = "Last " + tail;
       marker.append(lastLeg);
     }
-    const leg = document.createElement("td");
-    leg.textContent = splitText(partial ? time * (remainder / distance) : 100 * meters / speed, true);
-    const elapsed = document.createElement("td");
-    elapsed.textContent = splitText(finish ? time : time * (i / ratio), true);
-    row.append(marker, leg, elapsed);
+    row.append(marker);
+    const ticks = finish ? time : time * (i / ratio);
+    if (reference) {
+      const checkpoint = finish ? distance : i * meters;
+      const atFinish = nearlyEqual(checkpoint, reference.d);
+      const shared = atFinish || checkpoint < reference.d;
+      const baseline = atFinish ? reference.t : reference.t * (checkpoint / reference.d);
+      row.insertCell().textContent = shared ? splitText(baseline, true) : "—";
+      row.insertCell().textContent = splitText(ticks, true);
+      const gap = row.insertCell();
+      gap.textContent = shared ? timeGap(ticks - baseline) : "—";
+      gap.dataset.behind = shared && !ahead && !level;
+      gap.dataset.neutral = !shared || level;
+    } else {
+      row.insertCell().textContent = splitText(partial ? time * (remainder / distance) : 100 * meters / speed, true);
+      row.insertCell().textContent = splitText(ticks, true);
+    }
     rows.append(row);
   }
   splitRows.append(rows);
@@ -2024,7 +2303,10 @@ function render(source) {
     : values[state.target] == null ? "The result exceeds the numeric range."
     : nextResult ? "Changing " + names([state.editor]) + " updates " + names([nextResult]) + "." : "";
   if (guide.textContent !== message) guide.textContent = message;
-  renderSplits(distance, values.t, values.v);
+  const reference = state.reference && completeEffort({...state.reference, sport: state.sport});
+  const now = completeEffort(state, values);
+  renderComparison(now, reference, units, distScale, distUnit);
+  renderSplits(distance, values.t, values.v, now && reference);
   trackEdit(source);
   syncUrl();
 }
@@ -2039,7 +2321,7 @@ const undoButton = byId("undo");
 function snapshot() {
   const {sport, du, vu, inputs, target, pinned, cleared, totalMode, steps, interval, splitSize, splitUnit} = state;
   const raceId = history.state?.raceId ?? null;
-  const signature = JSON.stringify([raceId, sport, du, vu, inputs, target, pinned, cleared,
+  const signature = JSON.stringify([raceId, sport, du, vu, inputs, target, pinned, cleared, state.reference,
     inputs.d == null ? null : totalMode, steps, interval, interval === "custom" && [splitSize, splitUnit]]);
   return {model: JSON.stringify(state), help: byId("help").open, raceId, signature};
 }
@@ -2165,6 +2447,8 @@ for (const [key, sport] of Object.entries(sportChoices)) {
       state.editTotal = null;
     }
     state.sport = key;
+    state.reference = null;
+    state.details = false;
     state.predict = false;
     if (!switchingErgs) state.mode = sport.mode;
     state.interval = null;
@@ -2184,8 +2468,43 @@ document.addEventListener("click", event => {
   }
 }, true);
 
+byId("compare").addEventListener("click", () => {
+  if (!completeEffort(state)) return;
+  state.reference = captureReference();
+  state.details = false;
+  state.editor = state.editTotal = null;
+  render();
+  byId("compare-toggle").focus({preventScroll: true});
+});
+byId("close-compare").addEventListener("click", () => {
+  state.reference = null;
+  state.details = false;
+  render();
+  const next = byId("compare").hidden ? editorToggle("d") : byId("compare");
+  next.focus({preventScroll: true});
+});
+byId("swap").addEventListener("click", () => {
+  const reference = captureReference();
+  Object.assign(state, state.reference, {reference, editor: null, editTotal: null, cleared: false});
+  state.splitPage = 1;
+  render();
+});
+byId("update-reference").addEventListener("click", () => {
+  state.reference = captureReference();
+  render();
+  byId("compare-toggle").focus({preventScroll: true});
+});
+byId("compare-toggle").addEventListener("click", () => {
+  state.details = !state.details;
+  if (state.details) {
+    state.splits = false;
+    if (window.matchMedia?.("(max-width: 720px)").matches) state.editor = state.editTotal = null;
+  }
+  render();
+});
 byId("split-toggle").addEventListener("click", () => {
   state.splits = !state.splits;
+  if (state.splits) state.details = false;
   if (state.splits && byId("split-views").hidden) state.splitView = "races";
   if (state.splits && window.matchMedia?.("(max-width: 720px)").matches) {
     state.editor = null;
@@ -2316,7 +2635,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   if (navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches) {
     // Keep in sync with the offline cache release in sw.js. A newly installed
     // worker may already match the open page, particularly on first launch.
-    const pageVersion = 23;
+    const pageVersion = 24;
     const checkVersion = () => workers.controller?.postMessage({type: "splitdial-version"});
     workers.addEventListener("message", event => {
       if (event.data?.type === "splitdial-version" && event.data.version > pageVersion) {
