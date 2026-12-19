@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef3f8">
-<meta name="description" content="Convert distance, time, speed and pace, and calculate Concept2 PM5 calorie goals.">
+<meta name="description" content="Convert distance, time, speed and pace, and calculate calorie goals for Concept2 ergs and the Rogue Echo Bike M2.">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="manifest" href="./site.webmanifest">
@@ -57,13 +57,16 @@ button:focus-visible, input:focus-visible, summary:focus-visible, [role=spinbutt
   background: var(--mint); color: var(--teal-dark); font-size: .875rem; font-weight: 650;
 }
 main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
-.sports { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbfd; padding: 4px; }
+.sports {
+  display: grid; grid-template-columns: repeat(4, 1fr) 1.3fr 1fr 1.2fr;
+  gap: 4px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbfd; padding: 4px;
+}
 .sports button, .segmented button {
   min-width: 0; min-height: 38px; border: 1px solid transparent; border-radius: 8px;
   background: transparent; font-size: .875rem; font-weight: 700; color: var(--muted); padding: 2px 7px;
 }
 .sports button:hover, .segmented button:hover { background: #e9eff5; }
-.sports button[data-sport="row"] { padding-inline: 2px; }
+.sports button { padding-inline: 2px; }
 .sports button[aria-pressed=true] { background: var(--brand); color: #fff; }
 .guide-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 8px 2px 0; }
 .recalculate { padding: 4px 6px; border: 0; border-radius: 6px; color: var(--teal-dark); background: var(--mint); font-size: .875rem; font-weight: 700; }
@@ -101,6 +104,9 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
   gap: 4px; padding: 5px 5px 5px 0;
 }
 .value-choices[data-single=true] { grid-template-columns: minmax(0,1fr); }
+#rate-mode.echo { grid-template-columns: repeat(5,minmax(0,1fr)); }
+#echo-note { color: var(--teal-dark); font-size: .8125rem; font-weight: 630; line-height: 1.4; margin: 0 auto 0 0; }
+#echo-note.outside { color: #90400e; }
 .value-choice {
   display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px;
   min-height: 48px; padding: 5px 2px; border: 1px solid transparent; border-radius: 9px;
@@ -117,6 +123,12 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
 }
 .field .value-choice[aria-expanded=true] { background: var(--mint); border-color: var(--teal); color: var(--teal-dark); }
 .value-choice[aria-expanded=true] .value-label { color: inherit; }
+@container (max-width: 700px) {
+  #rate-mode.echo { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #rate-mode.echo [data-mode=p] {
+    grid-column: 1 / -1; flex-flow: row wrap; min-height: 44px; column-gap: 5px;
+  }
+}
 @container (max-width: 460px) {
   .choice-row .field-toggle { padding-right: 4px; }
   .value-label, .value-unit { font-size: .75rem; }
@@ -137,6 +149,10 @@ main { padding: 13px 0 max(14px, env(safe-area-inset-bottom)); }
   .choice-row .field-name { min-width: 0; }
   .choice-row .field-toggle { max-width: 78px; }
   .value-reading { font-size: .875rem; }
+}
+@container (max-width: 460px) {
+  #rate-mode.echo [data-mode=p] .value-with-unit { display: inline-flex; gap: 3px; flex-wrap: wrap; align-items: baseline; justify-content: center; }
+  #rate-mode.echo [data-mode=p] .value-amount { flex-basis: auto; order: 0; }
 }
 .pin, .clear { width: 38px; align-self: center; min-height: 44px; flex: none; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); }
 .clear { margin-right: 3px; font-size: 1.24rem; line-height: 1; }
@@ -237,9 +253,11 @@ input::placeholder { color: #728296; opacity: 1; }
 .zero:hover { background: var(--mint); }
 .preset-title { margin: 9px 0 5px; }
 .presets { display: flex; flex-wrap: wrap; gap: 5px; }
-.preset { padding: 0 8px; min-height: 36px; border-radius: 7px; border: 1px solid var(--line); background: #f9fbfd; font-size: .875rem; font-weight: 680; }
-.preset:hover { background: var(--field); }
-.preset[aria-pressed=true] { color: var(--teal-dark); border-color: #9dccbf; background: var(--mint); }
+#calorie-goals, #cadence-presets { display: grid; grid-template-columns: repeat(auto-fit,minmax(54px,1fr)); }
+#calorie-goals button, #cadence-presets button { min-height: 41px; }
+:is(.preset, .echo-preset) { padding: 0 8px; min-height: 36px; border-radius: 7px; border: 1px solid var(--line); background: #f9fbfd; font-size: .875rem; font-weight: 680; }
+:is(.preset, .echo-preset):hover { background: var(--field); }
+:is(.preset, .echo-preset)[aria-pressed=true] { color: var(--teal-dark); border-color: #9dccbf; background: var(--mint); }
 .hint { color: var(--muted); font-size: .8125rem; line-height: 1.35; margin: 3px 0 0; }
 .equivalents { display: flex; flex-wrap: wrap; gap: 4px 15px; padding: 8px 0 0; margin: 8px 0 0; border-top: 1px solid var(--line); }
 .equivalents dt { font-size: .8125rem; color: var(--muted); }
@@ -367,6 +385,15 @@ input::placeholder { color: #728296; opacity: 1; }
 #prediction-units button { min-width: 42px; padding-inline: 5px; }
 .prediction-info { margin: 0; padding: 2px 12px 10px; font-size: .875rem; line-height: 1.4; color: var(--muted); }
 .prediction-note { border-top: 1px solid var(--line); padding: 10px 12px; margin: 0; }
+.prediction-note p { margin: 0; }
+.prediction-uncertain, #prediction-legend {
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding-right: 2px;
+}
+.prediction-note #prediction-legend { margin-top: 6px; color: #854509; font-weight: 600; }
+.prediction-uncertain::after, #prediction-legend::before {
+  content: ""; flex: none; width: 9px; height: 9px; border: 2px solid #a8580b;
+  background: #fff5df; border-radius: 1px; transform: rotate(45deg);
+}
 .prediction-table thead th:first-child { width: 31%; }
 .prediction-table td { padding: 3px 6px; font-weight: 740; }
 .prediction-table td small { color: var(--muted); font-size: .8125rem; }
@@ -394,8 +421,18 @@ details p { line-height: 1.5; margin: 8px 0 0; }
   .wrap { width: calc(100% - 26px); }
   .calculator[data-editing=true] { grid-template-columns: minmax(0,1fr); }
 }
-@media (max-width: 610px) {
-  .sports { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 785px) {
+  .sports { grid-template-columns: repeat(24,minmax(0,1fr)); }
+  .sports button { grid-column: span 6; min-height: 40px; padding-inline: 1px; }
+  .sports button[data-sport="row"] { grid-column: span 9; }
+  .sports button[data-sport="bikeerg"] { grid-column: span 7; }
+  .sports button[data-sport="echo"] { grid-column: span 8; }
+}
+@media (max-width: 440px) {
+  .sports { gap: 2px; }
+  .sports button { font-size: clamp(.75rem, 3.5vw, .875rem); letter-spacing: -.025em; }
+  .sports button[data-sport="bike"] { grid-column: span 5; }
+  .sports button[data-sport="swim"] { grid-column: span 7; }
 }
 @media (max-width: 510px) {
   .topbar { min-height: 51px; gap: 4px; }
@@ -504,6 +541,10 @@ details p { line-height: 1.5; margin: 8px 0 0; }
           <span class="field-name">Rate<span id="role-v" class="field-role" hidden></span></span>
         </button>
         <div class="value-choices" id="rate-mode" role="group" aria-label="Edit rate">
+          <button type="button" class="value-choice" data-mode="r" aria-controls="editor-v" hidden>
+            <span class="value-label">RPM</span>
+            <span class="value-reading value-amount" id="value-r">—</span>
+          </button>
           <button type="button" class="value-choice" data-mode="p" aria-controls="editor-v">
             <span class="value-label">Pace</span>
             <span class="value-reading value-with-unit"><span class="value-amount" id="value-p">—</span> <span class="value-unit" id="unit-p"></span></span>
@@ -543,6 +584,10 @@ details p { line-height: 1.5; margin: 8px 0 0; }
           <div class="presets" id="presets" role="group" aria-label="Distance presets"></div>
         </div>
         <p class="hint" id="calorie-hint" hidden>Concept2 PM5 estimate at its standard 175 lb reference.</p>
+        <div id="echo-goals" hidden>
+          <div class="preset-title">Calorie goals</div>
+          <div class="presets" id="calorie-goals" role="group" aria-label="M2 calorie goals"></div>
+        </div>
       </section>
       <section class="editor" id="editor-t" aria-labelledby="title-t" hidden>
         <div class="editor-head"><h2 id="title-t">Elapsed time</h2><button class="done" type="button">Done</button></div>
@@ -561,14 +606,19 @@ details p { line-height: 1.5; margin: 8px 0 0; }
           <div class="wheels" id="pace-wheels" role="group" aria-label="Pace"></div>
         </div>
         <div id="rate-editor" hidden></div>
+        <div id="echo-cadences" hidden>
+          <div class="preset-title">Cadence in RPM</div>
+          <div class="presets" id="cadence-presets" role="group" aria-label="Echo Bike cadence presets"></div>
+        </div>
         <p class="hint" id="rate-hint" hidden></p>
         <dl class="equivalents" id="equivalents" hidden>
-          <div><dt>Concept2 split</dt><dd id="metric-split">—</dd></div>
+          <div><dt id="metric-split-name">Concept2 split</dt><dd id="metric-split">—</dd></div>
         </dl>
       </section>
     </div>
   </div>
   <div class="guide-row">
+    <p id="echo-note" hidden></p>
     <p id="guide" class="guide" aria-live="polite"></p>
     <button type="button" id="recalculate" class="recalculate" hidden>Recalculate</button>
   </div>
@@ -644,7 +694,7 @@ details p { line-height: 1.5; margin: 8px 0 0; }
         <div class="race-tools" id="race-tools" hidden>
           <div class="race-modes" id="race-modes" role="group" aria-label="Race calculation">
             <button type="button" data-race="same" aria-controls="race-table" aria-pressed="true">Same pace</button>
-            <button type="button" data-race="predict" aria-controls="predictions" aria-pressed="false">Predicted performance</button>
+            <button type="button" data-race="predict" aria-controls="predictions" aria-pressed="false">Predicted times</button>
           </div>
           <div class="segmented" id="prediction-units" role="group" aria-label="Pace units" hidden>
             <button type="button" data-unit="m" aria-label="Per kilometre">/km</button>
@@ -661,7 +711,10 @@ details p { line-height: 1.5; margin: 8px 0 0; }
             <thead><tr><th scope="col">Distance</th><th scope="col">Riegel</th><th scope="col">Daniels–<wbr>Gilbert</th></tr></thead>
             <tbody id="prediction-rows"></tbody>
           </table>
-          <p class="hint prediction-note" id="prediction-note">Estimates assume a recent all-out race in similar conditions. Longer races, especially marathons, depend on endurance training.</p>
+          <div class="hint prediction-note" id="prediction-note" hidden>
+            <p>Modelled estimates based on your race performance. Accuracy generally decreases as the difference between race distances increases.</p>
+            <p id="prediction-legend">Lower confidence when one distance is more than 4× the other.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -672,7 +725,7 @@ details p { line-height: 1.5; margin: 8px 0 0; }
       <h2>Getting started</h2>
       <p>Tap Distance in the Total row and choose 5K. Enter 20 in Time’s minutes drum to see your pace. Pin Rate, then edit Time to see how far you can go at that pace.</p>
       <p>The first value you enter is pinned. Editing either other row updates the third. Tap Pin to hold a different value, including a calculated one. If you edit the pinned row, it stays pinned at the new value.</p>
-      <p>Tap Pace or Speed in the Rate row to edit it directly, even when empty. Concept2 ergs also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
+      <p>Tap any value in Rate to edit it directly, even when empty. Concept2 ergs and the Echo Bike also show Cal/h and Watts. They all share one rate, one pin and one clear button. Tapping a different value keeps the calculation unchanged until you edit it.</p>
       <p>Undo restores the last change, including Reset all. A swipe or one visit to a text field counts as one edit. Use Ctrl+Z or ⌘Z to undo and add Shift to redo. SplitDial remembers up to 50 changes while this page is open. Shared links leave out the undo history.</p>
       <h2>Comparing two efforts</h2>
       <p>After entering a 20-minute 5K, tap Compare beside Splits. Keep Total pinned and change Time to 19:30. You’ll see the 30 seconds saved, the 6 seconds per kilometre faster pace and the 2.56% increase in speed. Tap Details for both sets of values.</p>
@@ -681,17 +734,24 @@ details p { line-height: 1.5; margin: 8px 0 0; }
       <h2>Splits and race predictions</h2>
       <p>Open Splits after a calculation to see the time for each interval at an even pace. Tap a distance or set a custom interval. Cumulative shows elapsed time from the start, including any shorter final split.</p>
       <p>Choose Race distances in Splits to see finish times if you maintained the same pace throughout each race. You can also enter just a speed or pace and open Race distances directly.</p>
-      <p>For Running, enter a recent race from one mile through marathon distance. Choose Splits, Race distances, then Predicted performance. Riegel uses a fatigue exponent of 1.06. Daniels–Gilbert finds equivalent times at the same estimated running fitness (VDOT). Both use the full race result and round predictions to seconds.</p>
+      <p>For Running, enter a recent all-out race from one mile through marathon distance. Choose Splits, Race distances, then Predicted times. Riegel uses a fatigue exponent of 1.06. Daniels–Gilbert finds equivalent times at the same estimated running fitness (VDOT). Both use the full race result and round predictions to seconds.</p>
+      <p>An amber diamond marks a bigger jump in either direction. For example, a 5K result gets a diamond beside the half marathon and marathon. The 4× threshold is a rule of thumb. Race conditions and how well you’ve trained for the target distance also affect accuracy.</p>
       <p>Tap a predicted time to load that distance and time in the calculator and see its splits. The same row stays pinned. Back to predictions restores your original race.</p>
       <h2>Concept2 ergs</h2>
       <p><strong>Why does the BikeErg show twice the distance?</strong> The PM5 uses 500 m splits on the RowErg and SkiErg and 1,000 m splits on the BikeErg. Hold a 2:00 split for eight minutes and you’ll cover 2,000 m rowing or skiing, or 4,000 m cycling.</p>
       <p>All three show about 203 W and 996 Cal/h at that split. The same power can feel different on each machine, and your actual calorie burn may vary. Read Concept2’s <a href="https://www.concept2.com/blog/three-bodies-one-brain-the-unifying-power-of-the-pm5" target="_blank" rel="noopener noreferrer">Three Bodies, One Brain</a>.</p>
-      <p>Choose Row/SkiErg for either rowing or skiing. Choose BikeErg for the Concept2 bike and Cycling for other bikes.</p>
-      <p>When you switch ergs, SplitDial keeps your Total and Time if those are your inputs. If Rate is an input, it keeps the monitor split, watts and Cal/h together. Select Speed before switching to keep km/h or mph instead.</p>
+      <p>Choose C2 Row/SkiErg for the Concept2 rower or ski machine and C2 BikeErg for the Concept2 bike. Both use Concept2’s PM5 formulas for watts and calories. You can use the same pace calculations on other machines with matching split distances, but their watts and calories may differ.</p>
+      <p>Choose Echo Bike M2 for the Rogue bike with an M2 monitor and Cycling for other bikes.</p>
+      <p>When you switch between Concept2 ergs, SplitDial keeps your Total and Time if those are your inputs. If Rate is an input, it keeps the monitor split, watts and Cal/h together. Select Speed before switching to keep km/h or mph instead.</p>
       <p>On any Concept2 erg, tap Distance or Calories in Total. Enter a goal and a pace to calculate time, or a goal and a time to calculate rate. The other total appears when the rate is known. If Total is pinned, the label under Total shows which goal stays fixed. Entering a new goal replaces the previous one.</p>
-      <p>Erg calories are estimates using the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
+      <p>Concept2 calories are estimates using the <a href="https://www.concept2.com/training/calorie-calculator">standard Concept2 PM5 model</a>.</p>
+      <h2>Rogue Echo Bike M2</h2>
+      <p>Try 60 RPM for 10 minutes. At a steady cadence the model gives 36 km/h, a 1:40 split per 1,000 m, 248 W and 746 Cal/h. That works out to 6,000 m and about 124 Cal. Or choose a calorie goal, pin it and adjust Time to see the required RPM and watts.</p>
+      <p>The <a href="https://www.roguefitness.com/gb/rogue-m2-monitor-user-guide" target="_blank" rel="noopener noreferrer">Rogue M2 guide</a> describes a 175 lb reference for calories. SplitDial estimates console readings using <a href="https://github.com/john-occasionally-blogs/VirtualEchoBike/blob/9626b0d8f8131950fa127b380b1a49e71f67bab2/Sources/VirtualEchoBike/VirtualEchoBike.swift#L223-L239" target="_blank" rel="noopener noreferrer">independent measurements</a> from one M2 on firmware 30.1.61. Other consoles may differ. These figures do not measure your personal calorie burn.</p>
+      <p>SplitDial estimates values between readings from 4 to 83 RPM. Only three readings above 78 RPM were available, all from one acceleration. Beyond 83 RPM the model extends the power curve and holds Cal/h per watt constant. Below 4 RPM it scales down to zero. At low power, two cadences can show the same watts, so SplitDial uses their midpoint when working backwards.</p>
+      <p>Distance uses steady speed × time. In <a href="https://github.com/john-occasionally-blogs/VirtualEchoBike/blob/9626b0d8f8131950fa127b380b1a49e71f67bab2/README.md" target="_blank" rel="noopener noreferrer">five recorded rides</a>, adding up the speed readings gave 2–11% less distance than the monitor. Starts, coasting and rounding can also affect total Calories. For intervals, calculate each effort separately. Average RPM can hide big changes in power.</p>
       <h2>Entering values</h2>
-      <p>On a phone or tablet, tap Distance to see the drum and presets. Tap the centre of any drum to open the keyboard. On desktop, click Distance, Calories, Speed, Cal/h or Watts to type straight away. Clicking Pace selects the minutes.</p>
+      <p>On a phone or tablet, tap Distance to see the drum and presets. Tap the centre of any drum to open the keyboard. On desktop, click Distance, Calories, RPM, Speed, Cal/h or Watts to type straight away. Clicking Pace selects the minutes.</p>
       <p>Swipe a drum on your phone, or drag, scroll or use the up and down keys on desktop. Step sets how much each notch adds or subtracts. It keeps any extra decimal places you enter.</p>
       <p>For distance, you can also type or paste 5k, 400m, 13.1mi or HM for a half marathon. A decimal point or comma works in any number field.</p>
       <p>In Time and Pace, the 0 beside each unit resets that digit. Steps carry and borrow across digits. Minutes, seconds and hundredths wrap backward when there is nothing to borrow.</p>
@@ -764,10 +824,14 @@ const sportChoices = {
     metric("50 m", 50), metric("100 m", 100), metric("400 m", 400),
     oneKilometre, metric("1,500 m", 1500), imperial("100 yd", 100 * YD), imperial("1,650 yd", 1650 * YD), tenMiles
   ], pace: [0.5, 5], time: [0.5, 120]},
-  row: {label: "Row/SkiErg", short: true, erg: true, splitMeters: 500, mode: "p", presets: ergPresets,
+  row: {label: "C2 Row/SkiErg", short: true, erg: true, splitMeters: 500, mode: "p", presets: ergPresets,
     pace: [1, 4], time: [1, 120], races: [500, 1000, 2000, 5000, 6000, 10000]},
-  bikeerg: {label: "BikeErg", erg: true, splitMeters: 1000, mode: "p", presets: bikeErgPresets,
-    pace: [1, 4], time: [1, 240], races: [200, 500, 1000, 4000, 10000, 20000, 40000, 100000]}
+  bikeerg: {label: "C2 BikeErg", erg: true, splitMeters: 1000, mode: "p", presets: bikeErgPresets,
+    pace: [1, 4], time: [1, 240], races: [200, 500, 1000, 4000, 10000, 20000, 40000, 100000]},
+  echo: {label: "Echo Bike M2", erg: true, echo: true, splitMeters: 1000, mode: "r",
+    presets: [metric("200 m", 200), metric("500 m", 500), oneKilometre, metric("2,000 m", 2000),
+      metric("5 km", 5000), metric("10 km", 10000), tenMiles, metric("20 km", 20000)],
+    pace: [1.2, 4], time: [0.25, 60], races: [200, 500, 1000, 2000, 5000, 10000, 20000]}
 };
 // Keep existing SkiErg links intact, with one shared selector and calculation.
 const sports = {...sportChoices, ski: sportChoices.row};
@@ -791,6 +855,7 @@ const numberSteps = {
   calories: {options: [10, 5, 1, 0.1], initial: 1},
   speed: {options: [1, 0.1, 0.01], initial: 1},
   watts: {options: [50, 10, 5, 1], initial: 5},
+  rpm: {options: [10, 5, 1, 0.1], initial: 1},
   calRate: {options: [100, 50, 10, 1], initial: 10}
 };
 
@@ -827,9 +892,11 @@ function readUrl() {
   const page = Number(query.get("page"));
   if (Number.isSafeInteger(page) && page > 1) model.splitPage = page;
   const allowedModes = sport.erg ? ["p", "s", "c", "w"] : ["p", "s"];
+  if (sport.echo) allowedModes.push("r");
   const requestedMode = query.get("mode") === "e" ? "c" : query.get("mode");
   model.mode = allowedModes.includes(requestedMode) ? requestedMode : sport.mode;
   if (sport.erg && query.get("total") === "cal") model.totalMode = "c";
+  if (sport.echo && !query.has("total") && !query.has("d")) model.totalMode = "c";
   if (dimensions.includes(query.get("calc"))) model.target = query.get("calc");
   if (dimensions.includes(query.get("edit"))) model.editor = query.get("edit");
   if (sport.erg && model.editor === "d") {
@@ -865,6 +932,7 @@ function syncUrl() {
   if (state.vu !== "m") query.set("vu", state.vu);
   if (state.mode !== sports[state.sport].mode) query.set("mode", state.mode);
   if (state.totalMode === "c") query.set("total", "cal");
+  else if (sports[state.sport].echo && state.inputs.d == null) query.set("total", "distance");
   if (state.target) query.set("calc", state.target);
   if (state.pinned) query.set("pin", state.pinned);
   if (state.editor) query.set("edit", state.editor);
@@ -1030,14 +1098,71 @@ function rateUnits() {
   return {paceMeters, paceLabel, metricPaceMeters: count, speedMeters: imperial ? MI : 1000, speedLabel: imperial ? "mph" : "km/h"};
 }
 
+// Observations from one Rogue M2 (30.1.61), in RPM, km/h, watts, Cal/h.
+// Public records: github.com/john-occasionally-blogs/VirtualEchoBike, commit
+// 9626b0d8f8131950fa127b380b1a49e71f67bab2 (see echo-bike-notice.txt).
+// Converted to RPM and km/h, with zero added as a model anchor.
+// This table precedes readUrl(), which can solve an Echo reference on load.
+const echoPoints = [
+  [0, 0, 0, 0], [4, 2.4, 4, 12], [5, 3, 5, 15], [6, 3.6, 5, 15],
+  [7, 4.2, 6, 18], [8, 4.8, 7, 21], [11, 6.6, 10, 30], [12, 7.2, 11, 33],
+  [13, 7.8, 11, 33], [14, 8.41, 12, 36], [17, 10.22, 15, 45], [19, 11.42, 16, 48],
+  [20, 12, 17, 51], [21, 12.63, 20, 60], [22, 13.23, 23, 69], [26, 15.65, 34, 102],
+  [28, 16.82, 40, 120], [29, 17.47, 43, 129], [31, 18.65, 50, 150], [32, 19.25, 54, 162],
+  [33, 19.88, 59, 177], [34, 20.45, 63, 189], [35, 21.05, 67, 201], [36, 21.68, 71, 213],
+  [37, 22.22, 75, 225], [39, 23.52, 84, 252], [40, 24, 88, 265], [41, 24.65, 95, 286],
+  [42, 25.35, 102, 307], [43, 25.89, 109, 328], [44, 26.47, 116, 349], [45, 27.06, 123, 370],
+  [46, 27.69, 129, 388], [47, 28.34, 136, 409], [48, 28.8, 143, 430], [49, 29.5, 150, 451],
+  [50, 30, 157, 472], [51, 30.76, 166, 499], [52, 31.3, 175, 526], [53, 31.85, 184, 554],
+  [54, 32.43, 193, 581], [55, 33.02, 203, 611], [56, 33.64, 212, 638], [57, 34.28, 221, 665],
+  [58, 34.95, 230, 692], [59, 35.64, 239, 719], [60, 36, 248, 746], [61, 36.73, 262, 788],
+  [62, 37.5, 277, 834], [63, 37.89, 291, 876], [64, 38.7, 306, 921], [65, 39.13, 320, 963],
+  [66, 40, 334, 1005], [67, 40.44, 349, 1050], [68, 40.9, 363, 1093], [69, 41.86, 378, 1138],
+  [70, 42.35, 392, 1180], [73, 43.9, 442, 1331], [78, 47.36, 526, 1583], [81, 48.64, 581, 1799],
+  [82, 49.31, 602, 1864], [83, 50, 624, 1932],
+];
+const echoLast = echoPoints.at(-1);
+const echoAnchor = echoPoints.find(row => row[0] === 50);
+const highPowerSlope = Math.log(echoLast[2] / echoAnchor[2]) / Math.log(echoLast[0] / echoAnchor[0]);
+const echoExponents = [1, 1, highPowerSlope, highPowerSlope];
+
+// Keep speed in m/s as the calculator's single rate. Every input uses the
+// same monotone segments in both directions. Beyond the observations, extend
+// RPM and speed proportionally, using a power law and the last Cal/h per W.
+function echoConvert(value, from, to) {
+  if (!nonnegative(value)) return null;
+  if (value > echoLast[from]) {
+    return echoLast[to] * (value / echoLast[from]) ** (echoExponents[to] / echoExponents[from]);
+  }
+  const i = echoPoints.findIndex(row => row[from] >= value);
+  const hi = echoPoints[i];
+  if (hi[from] === value) {
+    const next = echoPoints[i + 1];
+    return next && next[from] === value ? (hi[to] + next[to]) / 2 : hi[to];
+  }
+  const lo = echoPoints[i - 1];
+  const fraction = (value - lo[from]) / (hi[from] - lo[from]);
+  return lo[to] + (hi[to] - lo[to]) * fraction;
+}
+
+function echoRPM(speed) { return echoConvert(speed * 3.6, 1, 0); }
+function speedFromRPM(rpm) { return echoConvert(rpm, 0, 1) / 3.6; }
+
 // Speed is always actual metres/second. The PM5 power curve uses the time
 // for one machine split (500 m on Row/SkiErg, 1000 m on BikeErg).
 // https://www.concept2.com/training/pace-calculator
 function powerFactor(sport) { return ERG_POWER_FACTOR * (500 / sport.splitMeters) ** 3; }
-function watts(speed, sport = sports[state.sport]) { return powerFactor(sport) * speed ** 3; }
-function speedFromWatts(power, sport = sports[state.sport]) { return Math.cbrt(power / powerFactor(sport)); }
-function caloriesPerHour(speed, sport) { return ERG_BASE_CALORIES + watts(speed, sport) * ERG_CAL_PER_WATT; }
-function speedFromCalories(rate, sport) {
+function watts(speed, sport = sports[state.sport]) {
+  return sport.echo ? echoConvert(speed * 3.6, 1, 2) : powerFactor(sport) * speed ** 3;
+}
+function speedFromWatts(power, sport = sports[state.sport]) {
+  return sport.echo ? echoConvert(power, 2, 1) / 3.6 : Math.cbrt(power / powerFactor(sport));
+}
+function caloriesPerHour(speed, sport = sports[state.sport]) {
+  return sport.echo ? echoConvert(speed * 3.6, 1, 3) : ERG_BASE_CALORIES + watts(speed, sport) * ERG_CAL_PER_WATT;
+}
+function speedFromCalories(rate, sport = sports[state.sport]) {
+  if (sport.echo) return positive(rate) ? echoConvert(rate, 3, 1) / 3.6 : null;
   return rate > ERG_BASE_CALORIES ? speedFromWatts((rate - ERG_BASE_CALORIES) / ERG_CAL_PER_WATT, sport) : null;
 }
 function totalPerSecond(speed, mode, sport) {
@@ -1143,7 +1268,7 @@ function distanceGap(meters) {
 }
 
 const compareFields = {
-  d: "Distance", cal: "Calories", t: "Time", p: "Pace", s: "Speed", c: "Cal/h", w: "Watts"
+  d: "Distance", cal: "Calories", t: "Time", r: "RPM", p: "Pace", s: "Speed", c: "Cal/h", w: "Watts"
 };
 const comparisonCells = {};
 for (const [key, label] of Object.entries(compareFields)) {
@@ -1164,6 +1289,7 @@ function comparisonMetrics(effort, scale, units) {
   const {d, t, v, cal} = effort;
   const metrics = {d: d / scale, t, p: units.paceMeters * 100 / v, s: v * 3600 / units.speedMeters};
   if (cal != null) Object.assign(metrics, {cal, c: caloriesPerHour(v), w: watts(v)});
+  if (sports[state.sport].echo) metrics.r = echoRPM(v);
   return metrics;
 }
 
@@ -1332,6 +1458,12 @@ function predictionIssue(distance, time) {
   return "";
 }
 
+// Flag large extrapolations in either direction without changing either model.
+function lowerConfidence(source, target) {
+  const ratio = Math.max(source, target) / Math.min(source, target);
+  return ratio > 4 && !nearlyEqual(ratio, 4);
+}
+
 let predictionKey = "";
 function renderPredictions(distance, time, units) {
   const issue = predictionIssue(distance, time);
@@ -1349,14 +1481,25 @@ function renderPredictions(distance, time, units) {
   if (issue) return;
   const fitness = runningFitness(distance, time / 6000);
   const rounded = ticks => Math.round(ticks / 100) * 100;
+  const legend = byId("prediction-legend");
+  legend.hidden = true;
   for (const [label, meters] of raceEvents(distance, true)) {
     const current = nearlyEqual(meters, distance);
+    const uncertain = lowerConfidence(distance, meters);
     const row = body.insertRow();
     const name = document.createElement("th");
     name.scope = "row";
     name.textContent = label;
     row.append(name);
-    if (current) {
+    if (uncertain) {
+      legend.hidden = false;
+      const marked = document.createElement("span");
+      marked.className = "prediction-uncertain";
+      marked.textContent = label;
+      name.replaceChildren(marked);
+      name.setAttribute("aria-describedby", legend.id);
+      name.title = legend.textContent;
+    } else if (current) {
       row.className = "finish";
       const marker = document.createElement("span");
       marker.className = "race-current";
@@ -1380,6 +1523,7 @@ function renderPredictions(distance, time, units) {
       button.type = "button";
       button.className = "prediction-time";
       button.setAttribute("aria-label", method + " · " + label + " in " + finish + " · " + pace.textContent + ". Load splits");
+      if (uncertain) button.setAttribute("aria-describedby", legend.id);
       button.append(finish, pace);
       button.addEventListener("click", () => loadPrediction(meters, ticks, method, label));
       cell.append(button);
@@ -1447,7 +1591,7 @@ function renderSplits(distance, time, speed, reference) {
       const [scale, unit] = distanceUnit();
       const source = preset ? preset[0] : positive(distance) ? splitDistance(distance / scale, unit) : "";
       byId("split-summary").textContent = state.splits && source
-        ? source + " in " + splitText(time, true) : "Predicted performance";
+        ? source + " in " + splitText(time, true) : "Predicted times";
       if (state.splits) renderPredictions(distance, time, units);
       return;
     }
@@ -1824,11 +1968,17 @@ function distanceKind() {
 }
 
 function rateKind() {
+  if (state.mode === "r") return "rpm";
   return state.mode === "c" ? "calRate" : state.mode === "w" ? "watts" : "speed";
+}
+
+function entryFloor(kind) {
+  return kind === "calRate" && !sports[state.sport].echo ? ERG_BASE_CALORIES : 0;
 }
 
 function toCalculatorValue(kind, value) {
   switch (kind) {
+    case "rpm": return speedFromRPM(value);
     case "calories": return value;
     case "calRate": return speedFromCalories(value);
     case "watts": return speedFromWatts(value);
@@ -1897,8 +2047,8 @@ function buildNumberEditor(id, key) {
     const unitName = label + " in " + unit;
     input.setAttribute("aria-label", unitName);
     centre.setAttribute("aria-label", unitName + ". Tap or press Enter to type.");
-    centre.setAttribute("aria-valuemin", kind === "calRate" ? ERG_BASE_CALORIES : 0);
-    centre.setAttribute("aria-valuenow", value ?? (kind === "calRate" ? ERG_BASE_CALORIES : 0));
+    centre.setAttribute("aria-valuemin", entryFloor(kind));
+    centre.setAttribute("aria-valuenow", value ?? entryFloor(kind));
     centre.setAttribute("aria-valuetext", value == null ? "Empty" : numberText(value) + " " + unit);
     centre.dataset.empty = value == null;
     reading.textContent = value == null ? "Tap to type" : numberText(value);
@@ -1914,7 +2064,7 @@ function buildNumberEditor(id, key) {
 
   // The chosen step is relative to the exact input, including fractional presets.
   function shifted(count) {
-    const floor = kind === "calRate" ? ERG_BASE_CALORIES : 0;
+    const floor = entryFloor(kind);
     const base = current ?? floor;
     const next = Number((base + count * step).toPrecision(13));
     if (next > floor && Number.isFinite(next)) return next;
@@ -2092,6 +2242,20 @@ function buildPresets() {
   });
 }
 
+function echoPresets(parent, key, amounts) {
+  for (const n of amounts) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "echo-preset";
+    button.textContent = n;
+    button.dataset.amount = n;
+    button.addEventListener("click", () => updateInput(key, key === "v" ? speedFromRPM(n) : n));
+    byId(parent).append(button);
+  }
+}
+echoPresets("calorie-goals", "d", [10, 12, 15, 20, 25, 30, 50, 100]);
+echoPresets("cadence-presets", "v", [40, 50, 55, 60, 65, 70, 75, 80]);
+
 function setPressed(id, attribute, value) {
   for (const button of $all("button", byId(id))) {
     button.setAttribute("aria-pressed", button.dataset[attribute] === value);
@@ -2181,8 +2345,17 @@ function render(source) {
   const speed = positive(values.v) ? values.v * 3600 / units.speedMeters : null;
   const calRate = sport.erg && positive(values.v) ? caloriesPerHour(values.v) : null;
   const power = sport.erg && positive(values.v) ? watts(values.v) : null;
+  const rpm = sport.echo && positive(values.v) ? echoRPM(values.v) : null;
 
   setPressed("sports", "sport", state.sport === "ski" ? "row" : state.sport);
+  const rateGroup = byId("rate-mode");
+  if (rateGroup.classList.contains("echo") !== !!sport.echo) {
+    rateGroup.classList.toggle("echo", !!sport.echo);
+    // Keep keyboard focus order aligned with the two-column M2 layout.
+    const pace = rateGroup.querySelector("[data-mode=p]");
+    if (sport.echo) rateGroup.append(pace);
+    else rateGroup.prepend(pace);
+  }
   byId("total-mode").dataset.single = !sport.erg;
   for (const button of totalButtons) {
     const mode = button.dataset.total;
@@ -2193,20 +2366,30 @@ function render(source) {
   setPressed("rate-system", "unit", state.vu);
   for (const button of rateButtons) {
     const mode = button.dataset.mode;
-    button.hidden = !sport.erg && (mode === "c" || mode === "w");
+    button.hidden = mode === "r" ? !sport.echo : !sport.erg && (mode === "c" || mode === "w");
     button.setAttribute("aria-expanded", state.editor === "v" && mode === state.mode);
   }
   byId("title-d").textContent = totalLabel;
-  byId("title-v").textContent = {p: "Pace / " + units.paceLabel, s: "Speed", c: "Calories per hour", w: "Watts"}[state.mode];
-  byId("rate-system").hidden = state.mode === "c" || state.mode === "w";
+  byId("title-v").textContent = {p: "Pace / " + units.paceLabel, s: "Speed", c: "Calories per hour", w: "Watts", r: "Cadence"}[state.mode];
+  byId("rate-system").hidden = state.mode !== "p" && state.mode !== "s";
   byId("dist-system").hidden = editingCalories;
   byId("distance-presets").hidden = editingCalories;
-  byId("calorie-hint").hidden = !editingCalories;
+  byId("calorie-hint").hidden = !editingCalories || !!sport.echo;
+  byId("echo-goals").hidden = !sport.echo || !editingCalories;
+  byId("echo-cadences").hidden = state.mode !== "r";
+  if (sport.echo) {
+    for (const [id, value] of [["cadence-presets", rpm], ["calorie-goals", calories]]) {
+      for (const button of byId(id).children) {
+        button.setAttribute("aria-pressed", nearlyEqual(+button.dataset.amount, value));
+      }
+    }
+  }
 
   const shownDistance = distance == null ? null : distance / distScale;
   const editorTotal = editingCalories ? calories : shownDistance;
-  totalEditor.draw(editorTotal, editingCalories ? "PM Cal" : distUnit, totalLabel, source);
-  for (const button of $all(".preset")) {
+  const calUnit = sport.echo ? "Cal" : "PM Cal";
+  totalEditor.draw(editorTotal, editingCalories ? calUnit : distUnit, totalLabel, source);
+  for (const button of $all("#presets .preset")) {
     button.setAttribute("aria-pressed", +button.dataset.meters === distance && button.dataset.unit === state.du);
   }
 
@@ -2229,12 +2412,14 @@ function render(source) {
   if (state.editor === "t") renderWheels(timeWheels, "t", values.t, source);
   if (state.editor === "v" && state.mode === "p") renderWheels(paceWheels, "v", split, source);
 
-  const rateValue = state.mode === "c" ? calRate : state.mode === "w" ? power : speed;
-  const rateUnit = state.mode === "c" ? "PM Cal/h" : state.mode === "w" ? "W" : units.speedLabel;
-  const rateLabel = state.mode === "c" ? "Calorie rate" : state.mode === "w" ? "Power" : "Speed";
-  rateEditor.draw(rateValue, rateUnit, rateLabel, source);
-  const rateHint = state.mode === "c" ? "Concept2 monitor rate. Enter more than 300 PM Cal/h."
-    : state.mode === "w" ? "Average mechanical power in watts."
+  const rates = {
+    r: [rpm, "RPM", "Cadence"], w: [power, "W", "Power"],
+    c: [calRate, calUnit + "/h", "Calorie rate"], s: [speed, units.speedLabel, "Speed"]
+  };
+  rateEditor.draw(...(rates[state.mode] || rates.s), source);
+  const rateHint = state.mode === "r" ? "Use a steady cadence. Changes in RPM can change average power."
+    : state.mode === "c" ? (sport.echo ? "M2 monitor calories per hour." : "Concept2 monitor rate. Enter more than 300 PM Cal/h.")
+    : state.mode === "w" ? (sport.echo ? "Average watts at a steady cadence." : "Average mechanical power in watts.")
     : state.mode === "p" && Math.round(split) > PACE_MAX
       ? "Pace exceeds the 59-minute entry limit. Use Speed to edit."
       : expectedRate(sport, units);
@@ -2250,10 +2435,12 @@ function render(source) {
   byId("value-s").textContent = resultText(speed);
   byId("value-c").textContent = resultText(calRate);
   byId("value-w").textContent = resultText(power);
+  byId("value-r").textContent = resultText(rpm);
   setHint("unit-p", split == null ? "" : "/ " + units.paceLabel);
   setHint("unit-s", speed == null ? "" : units.speedLabel);
 
   byId("equivalents").hidden = !sport.erg || state.vu !== "i";
+  byId("metric-split-name").textContent = sport.echo ? "M2 split" : "Concept2 split";
   byId("metric-split").textContent = !sport.erg || values.v == null ? "—"
     : splitText(100 * sport.splitMeters / values.v) + " / " + sport.splitMeters + " m";
 
@@ -2298,13 +2485,21 @@ function render(source) {
     : state.cleared ? "Result cleared."
     : missing.length ? "Set " + names(missing) + " to calculate " + names([state.target]) + "."
     : state.target === "v" && (!values.d || !values.t) ? goalLabel + " and time must both be greater than zero to calculate " + names(["v"]) + "."
-    : state.totalMode === "c" && state.target === "v" && 360000 * values.d / values.t <= ERG_BASE_CALORIES
+    : !sport.echo && state.totalMode === "c" && state.target === "v" && 360000 * values.d / values.t <= ERG_BASE_CALORIES
       ? "A moving split requires more than 300 PM Cal/h. Increase Calories or shorten the time."
     : values[state.target] == null ? "The result exceeds the numeric range."
     : nextResult ? "Changing " + names([state.editor]) + " updates " + names([nextResult]) + "." : "";
   if (guide.textContent !== message) guide.textContent = message;
   const reference = state.reference && completeEffort({...state.reference, sport: state.sport});
   const now = completeEffort(state, values);
+  const cadences = sport.echo ? [rpm, reference && echoRPM(reference.v)].filter(positive) : [];
+  const outside = cadences.some(n => n < 4 - 1e-8 || n > 83 + 1e-8);
+  const limited = cadences.some(n => n > 78 + 1e-8);
+  byId("echo-note").classList.toggle("outside", outside || limited);
+  setHint("echo-note", !sport.echo ? "" : outside
+    ? "M2 · Rough estimate outside the measured 4–83 RPM range."
+    : limited ? "M2 · Limited data above 78 RPM. Treat results as a rough estimate."
+    : "M2 · Estimated for a steady effort");
   renderComparison(now, reference, units, distScale, distUnit);
   renderSplits(distance, values.t, values.v, now && reference);
   trackEdit(source);
@@ -2437,20 +2632,40 @@ for (const [key, sport] of Object.entries(sportChoices)) {
     const previous = sports[state.sport];
     if (sport === previous) return;
     const switchingErgs = previous.erg && sport.erg;
-    // Keep an entered PM split, Cal/h or power constant across machines.
-    // A speed input stays in m/s. When rate is the result, recalculate it.
+    // Keep the selected rate in the same units across machines. The M2
+    // doesn't share the Concept2 curve or its 300 Cal/h baseline.
     if (switchingErgs && state.inputs.v != null && state.mode !== "s") {
-      state.inputs.v *= sport.splitMeters / previous.splitMeters;
+      const speed = state.inputs.v;
+      if (!previous.echo && !sport.echo || state.mode === "p") {
+        state.inputs.v *= sport.splitMeters / previous.splitMeters;
+      } else if (state.mode === "c") {
+        const converted = speedFromCalories(caloriesPerHour(speed, previous), sport);
+        if (positive(converted)) state.inputs.v = converted;
+        else {
+          state.inputs.v = speedFromWatts(watts(speed, previous), sport);
+          state.mode = "w";
+          notify("Concept2 requires over 300 Cal/h. Kept watts instead.");
+        }
+      } else {
+        state.inputs.v = speedFromWatts(watts(speed, previous), sport);
+      }
     }
+    if (switchingErgs && state.mode === "r") state.mode = "w";
     if (!sport.erg) {
       changeTotalMode("d");
+      state.editTotal = null;
+    } else if (sport.echo && !state.pinned) {
+      state.totalMode = "c";
+      state.editTotal = null;
+    } else if (previous.echo && !state.pinned) {
+      state.totalMode = "d";
       state.editTotal = null;
     }
     state.sport = key;
     state.reference = null;
     state.details = false;
     state.predict = false;
-    if (!switchingErgs) state.mode = sport.mode;
+    if (!switchingErgs || (!state.pinned && (sport.echo || previous.echo))) state.mode = sport.mode;
     state.interval = null;
     state.splitSize = "";
     state.splitPage = 1;
@@ -2635,7 +2850,7 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
   if (navigator.standalone || window.matchMedia?.("(display-mode: standalone)").matches) {
     // Keep in sync with the offline cache release in sw.js. A newly installed
     // worker may already match the open page, particularly on first launch.
-    const pageVersion = 24;
+    const pageVersion = 27;
     const checkVersion = () => workers.controller?.postMessage({type: "splitdial-version"});
     workers.addEventListener("message", event => {
       if (event.data?.type === "splitdial-version" && event.data.version > pageVersion) {

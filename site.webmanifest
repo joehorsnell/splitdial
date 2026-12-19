@@ -2,7 +2,7 @@
   "id": "./",
   "name": "SplitDial",
   "short_name": "SplitDial",
-  "description": "Sports pace and Concept2 PM5 calorie calculator",
+  "description": "Sports pace calculator with calorie goals for Concept2 ergs and the Rogue Echo Bike M2",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
